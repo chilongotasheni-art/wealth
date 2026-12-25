@@ -1562,7 +1562,7 @@
                   <div style="margin-top:2px;">${badgeForLedger(ledger)}</div>
                 </div>
                 <div style="text-align:right;font-size:12px;">
-                  <div>Budget: <strong class="mono">${fmt(cap)}</strong></div>
+                  <div>Budget: <strong class="mono">${fmt(cap)}</strong> <button class="btn btn-sm bcap-edit" data-key="${esc(key)}">Edit</button></div>
                   <div>Spent: <strong class="mono text-emerald">${fmt(spent)}</strong> â€¢ Planned: <strong class="mono text-amber">${fmt(pending)}</strong></div>
                   <div class="${left < 0 ? 'text-rose' : 'text-muted'}">${cap > 0 ? (left < 0 ? 'Over budget by ' + fmt(-left) : 'Left to plan: ' + fmt(left)) : 'No budget set'}</div>
                 </div>
@@ -1578,6 +1578,7 @@
                     <span class="mono" style="font-size:12px;white-space:nowrap;">
                       ${it.done ? `${fmt(it.actual)} <span class="text-muted">(budgeted ${fmt(it.planned)})</span>` : fmt(it.planned)}
                     </span>
+                    <button class="btn btn-sm bitem-edit" data-id="${it.id}">Edit</button>
                     <button class="btn btn-sm btn-rose bitem-del" data-id="${it.id}">âœ•</button>
                   </div>`).join('')}
               </div>
@@ -1612,6 +1613,47 @@
             }
             saveState();
             renderAll();
+          });
+        });
+
+        box.querySelectorAll('.bcap-edit').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-key');
+            const ans = window.prompt(`New budget for ${key.split('|')[1]} (K):`, state.budgetCaps[key] || 0);
+            if (ans === null) return;
+            const v = Math.round(Number(ans));
+            if (!(v >= 0)) { toast('Enter a valid amount'); return; }
+            state.budgetCaps[key] = v;
+            saveState();
+            renderBudget();
+            toast('Budget updated');
+          });
+        });
+
+        box.querySelectorAll('.bitem-edit').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = state.budgetItems.find(x => x.id === btn.getAttribute('data-id'));
+            if (!it) return;
+            const nameAns = window.prompt('Item name:', it.name);
+            if (nameAns === null) return;
+            const plannedAns = window.prompt('Planned price (K):', it.planned);
+            if (plannedAns === null) return;
+            const planned = Math.round(Number(plannedAns));
+            if (!nameAns.trim() || !(planned > 0)) { toast('Enter a name and a valid price'); return; }
+            it.name = nameAns.trim();
+            it.planned = planned;
+            if (it.done) {
+              const actualAns = window.prompt('Actual price paid (K):', it.actual);
+              if (actualAns === null) return;
+              const actual = Math.round(Number(actualAns));
+              if (!(actual >= 0)) { toast('Enter a valid amount'); return; }
+              it.actual = actual;
+              const tx = state.transactions.find(t => t.id === it.txId);
+              if (tx) { tx.amountZmw = actual; tx.desc = `${it.name} (budgeted ${fmt(it.planned)})`; }
+            }
+            saveState();
+            renderAll();
+            toast('Item updated');
           });
         });
 
