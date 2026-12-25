@@ -365,6 +365,9 @@
           <button class="nav-btn" data-tab="balance">
             <span>4. Assets, Debts &amp; 2027 Roadmap</span>
           </button>
+          <button class="nav-btn" data-tab="budget">
+            <span>5. Budget Planner</span>
+          </button>
         </nav>
       </div>
 
@@ -778,6 +781,48 @@
         </section>
 
         <!-- =============================================================== -->
+        <!-- TAB: BUDGET PLANNER                                             -->
+        <!-- =============================================================== -->
+        <section id="tab-budget" class="tab-view hidden" style="display:flex;flex-direction:column;gap:18px;">
+          <div class="grid-5" id="budget-totals"></div>
+
+          <div class="grid-2">
+            <div class="card" style="border-top:3px solid var(--amber);display:flex;flex-direction:column;gap:10px;">
+              <h3 style="font-size:15px;font-weight:800;">1. Set a Budget for a Category</h3>
+              <p class="text-muted" style="font-size:12px;">For example, Food &amp; Groceries: K2,000 for the month.</p>
+              <form id="form-budget-cap" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <select id="bcap-ledger" class="select">
+                  <option value="Personal">Personal</option>
+                  <option value="Booxclash">Booxclash</option>
+                  <option value="Tasheta Stationery">Tasheta Stationery</option>
+                </select>
+                <select id="bcap-cat" class="select"></select>
+                <input id="bcap-amt" class="input mono" type="number" min="0" step="1" required placeholder="Budget (K)" />
+                <button type="submit" class="btn btn-amber">Save Budget</button>
+              </form>
+            </div>
+
+            <div class="card" style="border-top:3px solid var(--emerald);display:flex;flex-direction:column;gap:10px;">
+              <h3 style="font-size:15px;font-weight:800;">2. Add an Item to Buy</h3>
+              <p class="text-muted" style="font-size:12px;">Tick an item when you have bought it. You enter the real price and it moves to your expenses.</p>
+              <form id="form-budget-item" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <select id="bitem-ledger" class="select">
+                  <option value="Personal">Personal</option>
+                  <option value="Booxclash">Booxclash</option>
+                  <option value="Tasheta Stationery">Tasheta Stationery</option>
+                </select>
+                <select id="bitem-cat" class="select"></select>
+                <input id="bitem-name" class="input" type="text" required placeholder="Item (e.g., Mealie meal 25kg)" />
+                <input id="bitem-price" class="input mono" type="number" min="1" step="1" required placeholder="Planned price (K)" />
+                <button type="submit" class="btn btn-emerald" style="grid-column:1 / -1;">Add to Budget</button>
+              </form>
+            </div>
+          </div>
+
+          <div id="budget-groups" style="display:flex;flex-direction:column;gap:16px;"></div>
+        </section>
+
+        <!-- =============================================================== -->
         <!-- TAB 4: ASSETS, LIABILITIES & 2027 GLOBAL SCALING ROADMAP        -->
         <!-- =============================================================== -->
         <section id="tab-balance" class="tab-view hidden" style="display:flex;flex-direction:column;gap:18px;">
@@ -883,7 +928,9 @@
         },
         lockedPlan: null,
         wishlist: [],
-        blockers: []
+        blockers: [],
+        budgetCaps: {},
+        budgetItems: []
       };
 
       let state = loadState();
@@ -1305,6 +1352,7 @@
         renderHubSvgChart(m);
         renderTransactionsTables();
         renderBalanceSheet(m);
+        renderBudget();
         renderSimulator();
       }
 
@@ -1478,6 +1526,106 @@
         });
       }
 
+      // =====================================================================
+      // BUDGET PLANNER: category budgets + tick-to-spend items
+      // =====================================================================
+      function renderBudget() {
+        // If the ledger entry for a ticked item was deleted, put the item back on the budget
+        state.budgetItems.forEach(it => {
+          if (it.done && !state.transactions.some(t => t.id === it.txId)) { it.done = false; it.txId = null; it.actual = 0; }
+        });
+
+        const keys = new Set([...Object.keys(state.budgetCaps), ...state.budgetItems.map(it => `${it.ledger}|${it.category}`)]);
+        const box = document.getElementById('budget-groups');
+        if (keys.size === 0) {
+          box.innerHTML = `<div class="card text-muted" style="font-size:13px;">No budgets yet. Set a budget for a category (for example Food &amp; Groceries), then add the items you plan to buy under it.</div>`;
+          document.getElementById('budget-totals').innerHTML = '';
+          return;
+        }
+
+        let totCap = 0, totPlanned = 0, totSpent = 0;
+        box.innerHTML = [...keys].sort().map(key => {
+          const [ledger, category] = key.split('|');
+          const cap = Number(state.budgetCaps[key]) || 0;
+          const items = state.budgetItems.filter(it => it.ledger === ledger && it.category === category);
+          const spent = items.filter(it => it.done).reduce((s, it) => s + it.actual, 0);
+          const pending = items.filter(it => !it.done).reduce((s, it) => s + it.planned, 0);
+          const left = cap - spent - pending;
+          totCap += cap; totPlanned += pending; totSpent += spent;
+          const pct = cap > 0 ? Math.min(100, Math.round(((spent + pending) / cap) * 100)) : 0;
+          const over = cap > 0 && spent + pending > cap;
+          return `
+            <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <h3 style="font-size:15px;font-weight:800;">${esc(category)}</h3>
+                  <div style="margin-top:2px;">${badgeForLedger(ledger)}</div>
+                </div>
+                <div style="text-align:right;font-size:12px;">
+                  <div>Budget: <strong class="mono">${fmt(cap)}</strong></div>
+                  <div>Spent: <strong class="mono text-emerald">${fmt(spent)}</strong> â€¢ Planned: <strong class="mono text-amber">${fmt(pending)}</strong></div>
+                  <div class="${left < 0 ? 'text-rose' : 'text-muted'}">${cap > 0 ? (left < 0 ? 'Over budget by ' + fmt(-left) : 'Left to plan: ' + fmt(left)) : 'No budget set'}</div>
+                </div>
+              </div>
+              ${cap > 0 ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;${over ? 'background:var(--rose);' : ''}"></div></div>` : ''}
+              <div>
+                ${items.length === 0 ? '<div class="text-muted" style="font-size:12px;">No items yet.</div>' : items.map(it => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border);">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;min-width:0;">
+                      <input type="checkbox" class="bitem-chk" data-id="${it.id}" ${it.done ? 'checked' : ''} />
+                      <span style="${it.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${esc(it.name)}</span>
+                    </label>
+                    <span class="mono" style="font-size:12px;white-space:nowrap;">
+                      ${it.done ? `${fmt(it.actual)} <span class="text-muted">(budgeted ${fmt(it.planned)})</span>` : fmt(it.planned)}
+                    </span>
+                    <button class="btn btn-sm btn-rose bitem-del" data-id="${it.id}">âœ•</button>
+                  </div>`).join('')}
+              </div>
+            </div>`;
+        }).join('');
+
+        document.getElementById('budget-totals').innerHTML = `
+          <div class="card"><div class="text-muted" style="font-size:11px;">Total Budgeted</div><div class="mono" style="font-size:20px;font-weight:800;">${fmt(totCap)}</div></div>
+          <div class="card"><div class="text-muted" style="font-size:11px;">Spent (ticked)</div><div class="mono text-emerald" style="font-size:20px;font-weight:800;">${fmt(totSpent)}</div></div>
+          <div class="card"><div class="text-muted" style="font-size:11px;">Still Planned</div><div class="mono text-amber" style="font-size:20px;font-weight:800;">${fmt(totPlanned)}</div></div>
+          <div class="card"><div class="text-muted" style="font-size:11px;">Unallocated</div><div class="mono ${totCap - totSpent - totPlanned < 0 ? 'text-rose' : ''}" style="font-size:20px;font-weight:800;">${fmt(totCap - totSpent - totPlanned)}</div></div>`;
+
+        box.querySelectorAll('.bitem-chk').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const it = state.budgetItems.find(x => x.id === chk.getAttribute('data-id'));
+            if (!it) return;
+            if (chk.checked) {
+              const ans = window.prompt(`Actual price paid for "${it.name}"?\nBudgeted: ${fmt(it.planned)}`, it.planned);
+              const actual = ans === null ? NaN : Math.round(Number(ans));
+              if (!(actual >= 0)) { chk.checked = false; return; }
+              const tx = {
+                id: 'tx_' + Date.now(), date: TODAY, ledger: it.ledger, type: 'expense', category: it.category,
+                desc: `${it.name} (budgeted ${fmt(it.planned)})`, amountZmw: actual
+              };
+              state.transactions.push(tx);
+              it.done = true; it.actual = actual; it.txId = tx.id;
+              toast(`Moved to expenses: ${fmt(actual)}`);
+            } else {
+              state.transactions = state.transactions.filter(t => t.id !== it.txId);
+              it.done = false; it.actual = 0; it.txId = null;
+              toast('Expense removed, item back on the budget');
+            }
+            saveState();
+            renderAll();
+          });
+        });
+
+        box.querySelectorAll('.bitem-del').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = state.budgetItems.find(x => x.id === btn.getAttribute('data-id'));
+            if (it && it.done && !confirm('This item was already moved to expenses. Remove it from the budget list only?')) return;
+            state.budgetItems = state.budgetItems.filter(x => x.id !== btn.getAttribute('data-id'));
+            saveState();
+            renderBudget();
+          });
+        });
+      }
+
       function populateTxCategories() {
         const l = document.getElementById('tx-ledger').value;
         const t = document.getElementById('tx-type').value;
@@ -1494,7 +1642,8 @@
           simulator: 'Decision & Projection Sliders + Lock-In Engine',
           hub: 'Command Hub & Quick Income / Expenditure Entry',
           ledgers: '3-Account Income & Expenditure Book',
-          balance: 'Assets, Liabilities & 2027 Global Scaling Roadmap'
+          balance: 'Assets, Liabilities & 2027 Global Scaling Roadmap',
+          budget: 'Budget Planner & Spending Checklist'
         };
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -1635,6 +1784,46 @@
           e.target.classList.add('hidden');
           saveState();
           renderAll();
+        });
+
+        // Budget Planner
+        function fillBudgetCats(ledgerId, catId) {
+          const lg = document.getElementById(ledgerId).value;
+          const list = (CATEGORIES[lg] && CATEGORIES[lg].expense) || [];
+          document.getElementById(catId).innerHTML = list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        }
+        fillBudgetCats('bcap-ledger', 'bcap-cat');
+        fillBudgetCats('bitem-ledger', 'bitem-cat');
+        document.getElementById('bcap-ledger').addEventListener('change', () => fillBudgetCats('bcap-ledger', 'bcap-cat'));
+        document.getElementById('bitem-ledger').addEventListener('change', () => fillBudgetCats('bitem-ledger', 'bitem-cat'));
+
+        document.getElementById('form-budget-cap').addEventListener('submit', e => {
+          e.preventDefault();
+          const key = `${document.getElementById('bcap-ledger').value}|${document.getElementById('bcap-cat').value}`;
+          const amt = Math.max(0, Number(document.getElementById('bcap-amt').value) || 0);
+          state.budgetCaps[key] = amt;
+          document.getElementById('bcap-amt').value = '';
+          saveState();
+          renderBudget();
+          toast('Category budget saved');
+        });
+
+        document.getElementById('form-budget-item').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('bitem-name').value.trim();
+          const planned = Math.round(Number(document.getElementById('bitem-price').value) || 0);
+          if (!name || planned <= 0) return;
+          state.budgetItems.push({
+            id: 'bi_' + Date.now(),
+            ledger: document.getElementById('bitem-ledger').value,
+            category: document.getElementById('bitem-cat').value,
+            name, planned, done: false, actual: 0, txId: null
+          });
+          document.getElementById('bitem-name').value = '';
+          document.getElementById('bitem-price').value = '';
+          saveState();
+          renderBudget();
+          toast('Added to budget');
         });
 
         // Currency, FX, Backup & Reset
