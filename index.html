@@ -331,6 +331,10 @@
     ::-webkit-scrollbar-thumb { background: #cdb78a; }
     .toast { color: #2e2012; }
   </style>
+  <!-- Export libraries: Excel (SheetJS) and PDF (jsPDF + AutoTable) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
   <div id="toast-stack" class="toast-stack"></div>
@@ -413,6 +417,7 @@
             <button id="btn-curr-zmw" class="btn btn-sm btn-emerald" style="border:none;">ZMW (K)</button>
             <button id="btn-curr-usd" class="btn btn-sm" style="border:none;background:transparent;">USD ($)</button>
           </div>
+          <button id="btn-export-excel" class="btn btn-emerald">Export Excel</button>
           <button id="btn-export-json" class="btn">Export JSON</button>
           <label class="btn" style="cursor:pointer;">
             Restore JSON
@@ -784,6 +789,9 @@
         <!-- TAB: BUDGET PLANNER                                             -->
         <!-- =============================================================== -->
         <section id="tab-budget" class="tab-view hidden" style="display:flex;flex-direction:column;gap:18px;">
+          <div style="display:flex;justify-content:flex-end;">
+            <button id="btn-budget-pdf" class="btn btn-amber">Export Budget as PDF</button>
+          </div>
           <div class="grid-5" id="budget-totals"></div>
 
           <div class="grid-2">
@@ -1668,6 +1676,150 @@
         });
       }
 
+      // =====================================================================
+      // EXPORTS: Budget PDF and whole-system Excel workbook
+      // =====================================================================
+      function budgetGroups() {
+        const keys = new Set([...Object.keys(state.budgetCaps), ...state.budgetItems.map(it => `${it.ledger}|${it.category}`)]);
+        return [...keys].sort().map(key => {
+          const [ledger, category] = key.split('|');
+          const cap = Number(state.budgetCaps[key]) || 0;
+          const items = state.budgetItems.filter(it => it.ledger === ledger && it.category === category);
+          const spent = items.filter(it => it.done).reduce((s, it) => s + it.actual, 0);
+          const pending = items.filter(it => !it.done).reduce((s, it) => s + it.planned, 0);
+          return { key, ledger, category, cap, items, spent, pending, left: cap - spent - pending };
+        });
+      }
+
+      function exportBudgetPdf() {
+        if (!window.jspdf || !window.jspdf.jsPDF) { toast('PDF library did not load. Check your internet connection.'); return; }
+        const groups = budgetGroups();
+        if (groups.length === 0) { toast('Nothing to export yet. Add a budget first.'); return; }
+
+        const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
+        const W = doc.internal.pageSize.getWidth();
+        const H = doc.internal.pageSize.getHeight();
+        const margin = 40;
+        const gold = [138, 98, 18], ink = [46, 32, 18], parchment = [248, 239, 216];
+
+        // Title band
+        doc.setFillColor(...gold);
+        doc.rect(0, 0, W, 78, 'F');
+        doc.setTextColor(255, 248, 230);
+        doc.setFont('times', 'bold');
+        doc.setFontSize(24);
+        doc.text('Budget Report', margin, 40);
+        doc.setFont('times', 'normal');
+        doc.setFontSize(11);
+        doc.text(`Wealth & Venture Command Center  |  ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}  |  Currency: ${state.currency}`, margin, 60);
+
+        // Totals
+        const tot = groups.reduce((a, g) => ({ cap: a.cap + g.cap, spent: a.spent + g.spent, pending: a.pending + g.pending }), { cap: 0, spent: 0, pending: 0 });
+        doc.autoTable({
+          startY: 96,
+          head: [['Total Budgeted', 'Spent', 'Still Planned', 'Unallocated']],
+          body: [[fmt(tot.cap), fmt(tot.spent), fmt(tot.pending), fmt(tot.cap - tot.spent - tot.pending)]],
+          theme: 'grid',
+          styles: { font: 'times', fontSize: 12, halign: 'center', textColor: ink, lineColor: [205, 183, 138] },
+          headStyles: { fillColor: ink, textColor: [255, 248, 230], font: 'times', fontStyle: 'bold' },
+          bodyStyles: { fillColor: parchment, fontStyle: 'bold' },
+          margin: { left: margin, right: margin }
+        });
+
+        let y = doc.lastAutoTable.finalY + 24;
+        groups.forEach(g => {
+          if (y > H - 150) { doc.addPage(); y = 50; }
+          doc.setTextColor(...gold);
+          doc.setFont('times', 'bold');
+          doc.setFontSize(15);
+          doc.text(g.category, margin, y);
+          doc.setTextColor(107, 85, 56);
+          doc.setFont('times', 'italic');
+          doc.setFontSize(10.5);
+          doc.text(`${g.ledger}  |  Budget ${fmt(g.cap)}  |  Spent ${fmt(g.spent)}  |  Planned ${fmt(g.pending)}  |  ${g.left < 0 ? 'Over by ' + fmt(-g.left) : 'Left ' + fmt(g.left)}`, margin, y + 15);
+
+          const body = g.items.length === 0
+            ? [['No items yet', '', '', '']]
+            : g.items.map(it => [it.name, fmt(it.planned), it.done ? fmt(it.actual) : '-', it.done ? 'Bought' : 'Pending']);
+          const itemPlanned = g.items.reduce((s, it) => s + it.planned, 0);
+          const itemActual = g.items.filter(it => it.done).reduce((s, it) => s + it.actual, 0);
+          doc.autoTable({
+            startY: y + 24,
+            head: [['Item', 'Planned', 'Actual', 'Status']],
+            body,
+            foot: g.items.length ? [['Total', fmt(itemPlanned), fmt(itemActual), '']] : undefined,
+            theme: 'striped',
+            styles: { font: 'times', fontSize: 11, textColor: ink, cellPadding: 5 },
+            headStyles: { fillColor: gold, textColor: [255, 248, 230], font: 'times', fontStyle: 'bold' },
+            footStyles: { fillColor: parchment, textColor: ink, fontStyle: 'bold' },
+            alternateRowStyles: { fillColor: [251, 245, 228] },
+            columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'center' } },
+            margin: { left: margin, right: margin }
+          });
+          y = doc.lastAutoTable.finalY + 26;
+        });
+
+        // Page numbers
+        const pages = doc.getNumberOfPages();
+        for (let i = 1; i <= pages; i++) {
+          doc.setPage(i);
+          doc.setFont('times', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(138, 116, 82);
+          doc.text(`Page ${i} of ${pages}`, W - margin, H - 20, { align: 'right' });
+        }
+        doc.save(`budget-report-${TODAY}.pdf`);
+        toast('Budget PDF downloaded');
+      }
+
+      function exportExcel() {
+        if (!window.XLSX) { toast('Excel library did not load. Check your internet connection.'); return; }
+        const m = computeLedgers();
+        const rate = Number(state.fxRate) || 22.72;
+        const wb = XLSX.utils.book_new();
+        const add = (name, rows, widths) => {
+          const ws = XLSX.utils.aoa_to_sheet(rows);
+          ws['!cols'] = widths.map(w => ({ wch: w }));
+          XLSX.utils.book_append_sheet(wb, ws, name);
+        };
+
+        add('Summary', [
+          ['Wealth & Venture Command Center', ''],
+          ['Exported', new Date().toLocaleString()],
+          ['FX rate (K per $1)', rate],
+          [],
+          ['Metric', 'Amount (ZMW)'],
+          ['Total assets', m.totalAssets],
+          ['Total liabilities', m.totalLiabilities],
+          ['Net worth', m.netWorth],
+          [],
+          ['Account', 'Income (ZMW)', 'Expenses (ZMW)', 'Net (ZMW)'],
+          ...['Personal', 'Booxclash', 'Tasheta Stationery'].map(k => [k, m.map[k].income, m.map[k].expense, m.map[k].net])
+        ], [34, 18, 18, 18]);
+
+        add('Transactions', [
+          ['Date', 'Account', 'Type', 'Category', 'Description', 'Amount (ZMW)', 'Amount (USD)'],
+          ...[...state.transactions].sort((a, b) => a.date.localeCompare(b.date)).map(t =>
+            [t.date, t.ledger, t.type, t.category, t.desc, Number(t.amountZmw) || 0, Math.round(((Number(t.amountZmw) || 0) / rate) * 100) / 100])
+        ], [12, 20, 10, 28, 50, 15, 15]);
+
+        const budgetRows = [['Account', 'Category', 'Category budget (ZMW)', 'Item', 'Planned (ZMW)', 'Actual (ZMW)', 'Status']];
+        budgetGroups().forEach(g => {
+          if (g.items.length === 0) budgetRows.push([g.ledger, g.category, g.cap, '', '', '', '']);
+          g.items.forEach((it, i) => budgetRows.push([g.ledger, g.category, i === 0 ? g.cap : '', it.name, it.planned, it.done ? it.actual : '', it.done ? 'Bought' : 'Pending']));
+        });
+        add('Budget', budgetRows, [20, 28, 22, 36, 15, 15, 12]);
+
+        add('Assets', [['Asset', 'Type', 'Value (ZMW)'], ...state.assets.map(a => [a.name, a.category, Number(a.value) || 0])], [50, 18, 16]);
+        add('Liabilities', [['Creditor / loan', 'Type', 'Monthly installment (ZMW)', 'Balance (ZMW)'], ...state.liabilities.map(l => [l.name, l.tier, Number(l.monthly) || 0, Number(l.balance) || 0])], [55, 18, 24, 16]);
+        add('Safe-Buy Queue', [['Item', 'Wallet', 'Amount (ZMW)', 'Note'], ...state.wishlist.map(w => [w.name, w.wallet, w.amount, w.note || ''])], [36, 20, 16, 50]);
+        add('Checklist', [['Title', 'Action', 'Done'], ...state.blockers.map(b => [b.title, b.fix, b.done ? 'Yes' : 'No'])], [50, 70, 8]);
+        add('Simulator Inputs', [['Setting', 'Value'], ...Object.entries(state.sim).map(([k, v]) => [k, v])], [24, 20]);
+
+        XLSX.writeFile(wb, `wealth-system-${TODAY}.xlsx`);
+        toast('Excel workbook downloaded');
+      }
+
       function populateTxCategories() {
         const l = document.getElementById('tx-ledger').value;
         const t = document.getElementById('tx-type').value;
@@ -1827,6 +1979,9 @@
           saveState();
           renderAll();
         });
+
+        document.getElementById('btn-budget-pdf').addEventListener('click', exportBudgetPdf);
+        document.getElementById('btn-export-excel').addEventListener('click', exportExcel);
 
         // Budget Planner
         function fillBudgetCats(ledgerId, catId) {
