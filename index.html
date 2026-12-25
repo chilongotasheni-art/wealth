@@ -254,7 +254,7 @@
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
     th {
-      padding: 10px 8px;
+      position: sticky; top: 0; background: var(--bg-card); z-index: 1; padding: 10px 8px;
       border-bottom: 1px solid var(--border);
       color: var(--text-muted);
       font-size: 11px;
@@ -681,7 +681,7 @@
 
               <div class="card">
                 <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Recent Transactions</h3>
-                <div class="table-wrap">
+                <div class="table-wrap" style="max-height:340px;overflow-y:auto;">
                   <table>
                     <thead>
                       <tr><th>Date</th><th>Ledger</th><th>Category</th><th>Description</th><th style="text-align:right;">Amount</th></tr>
