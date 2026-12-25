@@ -525,6 +525,24 @@
 
                 <div class="slider-group">
                   <div class="slider-head">
+                    <span>Average Teachers per School (K155 / teacher / term)</span>
+                    <strong id="lbl-teachers" class="mono text-cyan">0 Teachers/School</strong>
+                  </div>
+                  <input id="sld-teachers" type="range" min="0" max="100" step="1" value="0" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <span>Individual Teacher Accounts (K175 / term)</span>
+                    <strong id="lbl-individuals" class="mono text-cyan">0 Accounts</strong>
+                  </div>
+                  <input id="sld-individuals" type="range" min="0" max="1000" step="5" value="0" />
+                </div>
+
+                <div id="bx-revenue-summary" class="text-muted" style="font-size:11px;padding:0 4px;"></div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
                     <span>Tasheta Stationery Monthly Reinvestment</span>
                     <strong id="lbl-tasheta" class="mono text-amber">K0</strong>
                   </div>
@@ -827,6 +845,8 @@
           nguzu: 0,
           side: 0,
           schools: 0,
+          teachersPerSchool: 0,
+          individuals: 0,
           tashetaReinvest: 0
         },
         lockedPlan: null,
@@ -837,11 +857,24 @@
       let state = loadState();
       let activeLedgerFilter = 'ALL';
 
+      // Booxclash pricing (ZMW). Zambian school year has 3 terms, so 4 months per term.
+      const SCHOOL_RATE = 155;      // per teacher per term, school account
+      const INDIVIDUAL_RATE = 175;  // per individual teacher account per term
+      const MONTHS_PER_TERM = 4;
+
+      // Merge saved data over defaults, including fields added to sim later.
+      function mergeState(saved) {
+        const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const merged = Object.assign(base, saved);
+        merged.sim = Object.assign({}, DEFAULT_STATE.sim, (saved && saved.sim) || {});
+        return merged;
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-          return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+          return mergeState(JSON.parse(raw));
         } catch (e) {
           return JSON.parse(JSON.stringify(DEFAULT_STATE));
         }
@@ -942,7 +975,14 @@
         document.getElementById('lbl-side').textContent = fmt(s.side);
 
         document.getElementById('sld-schools').value = s.schools;
-        document.getElementById('lbl-schools').textContent = `${s.schools} Schools (${fmt(s.schools * 45 * rate)}/mo)`;
+        document.getElementById('lbl-schools').textContent = `${s.schools} Schools`;
+        document.getElementById('sld-teachers').value = s.teachersPerSchool;
+        document.getElementById('lbl-teachers').textContent = `${s.teachersPerSchool} Teachers/School`;
+        document.getElementById('sld-individuals').value = s.individuals;
+        document.getElementById('lbl-individuals').textContent = `${s.individuals} Accounts`;
+        const termSchool = s.schools * s.teachersPerSchool * SCHOOL_RATE;
+        const termIndiv = s.individuals * INDIVIDUAL_RATE;
+        document.getElementById('bx-revenue-summary').innerHTML = `Per term: <strong>${fmt(termSchool + termIndiv)}</strong> (schools ${fmt(termSchool)} + individuals ${fmt(termIndiv)}) &bull; about <strong>${fmt((termSchool + termIndiv) / MONTHS_PER_TERM)}/mo</strong>`;
 
         document.getElementById('sld-tasheta').value = s.tashetaReinvest;
         document.getElementById('lbl-tasheta').textContent = fmt(s.tashetaReinvest);
@@ -952,7 +992,8 @@
         const walletAfter = walletBefore - s.amount;
 
         // Projected monthly cash flow from the slider values
-        const bxMonthlyNet = Math.round((s.schools * 45 * rate) * 0.85);
+        const bxTermRevenue = s.schools * s.teachersPerSchool * SCHOOL_RATE + s.individuals * INDIVIDUAL_RATE;
+        const bxMonthlyNet = Math.round((bxTermRevenue / MONTHS_PER_TERM) * 0.85);
         const tsMonthlyNet = Math.round(s.tashetaReinvest);
         const personalMonthlyIn = s.side + (s.schools > 2 ? Math.round(bxMonthlyNet * 0.25) : 0);
         const personalMonthlyOut = s.food + s.rent + s.utils + s.nguzu + (s.wallet === 'Personal' && s.freq === 'monthly' ? s.amount : 0);
@@ -1454,6 +1495,8 @@
           ['sld-nguzu', 'nguzu'],
           ['sld-side', 'side'],
           ['sld-schools', 'schools'],
+          ['sld-teachers', 'teachersPerSchool'],
+          ['sld-individuals', 'individuals'],
           ['sld-tasheta', 'tashetaReinvest']
         ];
         sliderBindings.forEach(([id, key]) => {
@@ -1585,7 +1628,7 @@
           r.onload = ev => {
             try {
               const p = JSON.parse(ev.target.result);
-              if (p && p.transactions) { state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), p); saveState(); renderAll(); toast('Backup restored!'); }
+              if (p && p.transactions) { state = mergeState(p); saveState(); renderAll(); toast('Backup restored!'); }
             } catch (err) { toast('Invalid JSON file'); }
           };
           r.readAsText(file);
