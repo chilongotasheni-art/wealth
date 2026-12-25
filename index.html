@@ -1,805 +1,837 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wealth & Venture Command Center | Personal • Booxclash • Tasheta</title>
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            slate: {
-              850: '#131c2e',
-              900: '#0b1120',
-              950: '#060a14',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
+  <title>Wealth & Venture Command Center — Personal, Booxclash & Tasheta Stationery</title>
   <style>
+    :root {
+      --bg-base: #060b16;
+      --bg-panel: #0d1526;
+      --bg-card: #121d33;
+      --bg-input: #09101f;
+      --border: #1e2d4a;
+      --border-strong: #2d426b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --cyan: #06b6d4;
+      --cyan-bg: rgba(6, 182, 212, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.15);
+      --gold: #eab308;
+      --radius: 14px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #060a14;
-      color: #f1f5f9;
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
       overflow-x: hidden;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0b1120; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
-    input[type="range"] { accent-color: #10b981; }
-    .glass-card {
-      background: linear-gradient(145deg, rgba(17, 24, 39, 0.94), rgba(11, 17, 32, 0.98));
-      border: 1px solid rgba(51, 65, 85, 0.6);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* Layout Shell */
+    .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+    @media (min-width: 1024px) { .app-shell { flex-direction: row; } }
+
+    .sidebar {
+      width: 100%;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
     }
-    .emerald-glow { box-shadow: 0 0 24px rgba(16, 185, 129, 0.14); }
-    .cyan-glow { box-shadow: 0 0 24px rgba(6, 182, 212, 0.14); }
-    .amber-glow { box-shadow: 0 0 24px rgba(245, 158, 11, 0.14); }
+    @media (min-width: 1024px) {
+      .sidebar {
+        width: 280px;
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+      }
+    }
+
+    .brand-box {
+      padding: 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--emerald), #047857);
+      color: #04130d; font-weight: 900; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+    }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11px; color: var(--emerald); font-weight: 600; }
+
+    .nav-list { display: none; flex-direction: column; padding: 12px; gap: 6px; }
+    .nav-list.open { display: flex; }
+    @media (min-width: 1024px) { .nav-list { display: flex; } }
+
+    .nav-btn {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text-main); }
+    .nav-btn.active {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text-main);
+    }
+
+    .sidebar-wallets {
+      margin: 12px;
+      padding: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wallet-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+    /* Main Workspace */
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(6, 11, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar h1 { font-size: 18px; font-weight: 800; }
+    .topbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .content-wrap {
+      padding: 20px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12px; font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { filter: brightness(1.12); }
+    .btn-emerald { background: var(--emerald); color: #04130d; border-color: var(--emerald); }
+    .btn-amber { background: var(--amber-bg); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .btn-cyan { background: var(--cyan-bg); color: #67e8f9; border-color: rgba(6, 182, 212, 0.4); }
+    .btn-rose { background: var(--rose-bg); color: #fda4af; border-color: rgba(244, 63, 94, 0.4); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+
+    .input, .select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--emerald); }
+    .mono { font-family: var(--font-mono); }
+
+    /* Cards & Grids */
+    .card {
+      background: linear-gradient(155deg, var(--bg-card), var(--bg-panel));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.65);
+    }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 1024px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .split-12 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 1100px) {
+      .split-12 { grid-template-columns: 5fr 7fr; }
+    }
+
+    /* Sliders */
+    .slider-group {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .slider-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    /* Verdict & Domino Cascade Cards */
+    .verdict-banner {
+      border-radius: 14px;
+      padding: 16px 18px;
+      border: 1px solid;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .verdict-safe { background: rgba(16, 185, 129, 0.13); border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+    .verdict-caution { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+    .verdict-danger { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.55); color: #fecdd3; }
+
+    .domino-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--emerald);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .domino-card.warn { border-left-color: var(--amber); }
+    .domino-card.danger { border-left-color: var(--rose); }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    td { padding: 10px 8px; border-bottom: 1px solid rgba(30, 45, 74, 0.55); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .pill-personal { background: var(--emerald-bg); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .pill-booxclash { background: var(--cyan-bg); color: #67e8f9; border: 1px solid rgba(6,182,212,0.3); }
+    .pill-tasheta { background: var(--amber-bg); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+
+    .hidden { display: none !important; }
+    .text-emerald { color: var(--emerald); }
+    .text-cyan { color: var(--cyan); }
+    .text-amber { color: var(--amber); }
+    .text-rose { color: var(--rose); }
+    .text-muted { color: var(--text-muted); }
+
+    /* Toast */
+    .toast-stack { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--emerald);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+
+    /* Progress Bar */
+    .progress-track { width: 100%; height: 8px; background: #09101f; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--cyan)); transition: width 0.25s ease; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-slate-950">
+<body>
+  <div id="toast-stack" class="toast-stack"></div>
 
-  <!-- Toast Notification Banner -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- Sidebar Navigation -->
-  <aside class="w-full lg:w-72 bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800/80 flex flex-col justify-between shrink-0 z-30">
-    <div>
-      <!-- Brand Header -->
-      <div class="p-5 border-b border-slate-800/80 flex items-center justify-between lg:justify-start gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-slate-950 font-extrabold shadow-lg">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M17 7h4v4"/>
-            </svg>
-          </div>
-          <div>
-            <h1 class="font-bold text-sm sm:text-base tracking-tight text-white leading-tight">Wealth & Venture</h1>
-            <p class="text-[11px] text-emerald-400 font-medium">Personal • Booxclash • Tasheta</p>
-          </div>
-        </div>
-        <!-- Mobile Menu Toggle -->
-        <button id="mobile-nav-btn" class="lg:hidden p-2.5 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700" aria-label="Toggle Menu">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Navigation Tabs -->
-      <nav id="nav-menu" class="hidden lg:flex flex-col p-3 gap-1.5">
-        <button data-tab="hub" class="nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          <span>Command Hub & Quick Entry</span>
-        </button>
-
-        <button data-tab="ledgers" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition-all">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          <span>Income & Expense Ledgers</span>
-          <span id="nav-tx-count" class="ml-auto text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
-        </button>
-
-        <button data-tab="balance" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition-all">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
-          <span>Assets, Liabilities & Debt</span>
-        </button>
-
-        <button data-tab="growth" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition-all">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-          <span>Blockers & 2027 Global Plan</span>
-          <span class="ml-auto text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">2027</span>
-        </button>
-      </nav>
-    </div>
-
-    <!-- Bottom Live Wallets & FX Rate Box -->
-    <div class="hidden lg:block p-4 m-3 rounded-2xl bg-slate-950/90 border border-slate-800/90 space-y-3">
-      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Live Account Wallets</div>
-      <div class="space-y-1.5 text-xs">
-        <div class="flex justify-between items-center">
-          <span class="text-slate-300 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Personal</span>
-          <span id="side-bal-personal" class="font-mono font-bold text-emerald-400">K0</span>
-        </div>
-        <div class="flex justify-between items-center">
-          <span class="text-slate-300 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Booxclash</span>
-          <span id="side-bal-booxclash" class="font-mono font-bold text-cyan-400">K0</span>
-        </div>
-        <div class="flex justify-between items-center">
-          <span class="text-slate-300 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Tasheta</span>
-          <span id="side-bal-tasheta" class="font-mono font-bold text-amber-400">K0</span>
-        </div>
-      </div>
-
-      <div class="pt-2.5 border-t border-slate-800/80 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs text-slate-400">FX Rate</span>
-          <span class="text-xs font-mono text-emerald-400 font-semibold">$1 = K<span id="sidebar-fx">22.72</span></span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <input id="fx-input" type="number" step="0.01" min="1" value="22.72" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-500" />
-          <button id="fx-save-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-xs font-semibold transition">Set</button>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Main Workspace -->
-  <main class="flex-1 flex flex-col min-w-0">
-
-    <!-- Sticky Global Top Toolbar -->
-    <header class="sticky top-0 z-20 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
       <div>
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Personal • Booxclash • Tasheta Stationery</span>
-        </div>
-        <h2 id="page-title" class="text-lg sm:text-xl font-bold text-white">Command Hub & Quick Entry</h2>
-      </div>
-
-      <!-- Global Controls -->
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Quick Jump to Record Form -->
-        <button id="quick-record-btn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition shadow-lg">
-          <span>+ Record Income / Expense</span>
-        </button>
-
-        <!-- Currency Toggle -->
-        <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
-          <button id="curr-zmw" class="curr-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition">ZMW (K)</button>
-          <button id="curr-usd" class="curr-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">USD ($)</button>
+        <div class="brand-box">
+          <div class="brand-left">
+            <div class="brand-icon">W&amp;V</div>
+            <div>
+              <div class="brand-title">Wealth &amp; Venture</div>
+              <div class="brand-sub">Personal • Booxclash • Tasheta</div>
+            </div>
+          </div>
+          <button id="mobile-menu-toggle" class="btn btn-sm" style="display:inline-flex;">Menu</button>
         </div>
 
-        <!-- Backup / Export Dropdown -->
-        <div class="relative">
-          <button id="backup-menu-btn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
-            Backup / Reset ▾
+        <nav id="nav-list" class="nav-list">
+          <button class="nav-btn active" data-tab="simulator">
+            <span>1. Decision &amp; Projection Sliders</span>
+            <span id="nav-lock-badge" class="nav-badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7;">LIVE</span>
           </button>
-          <div id="backup-dropdown" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-2 space-y-1 z-40 text-xs">
-            <button id="export-json-btn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 font-medium">Download Full Backup (.json)</button>
-            <button id="export-all-csv-btn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 font-medium">Export All Ledgers (.csv)</button>
-            <label class="block w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-emerald-300 font-medium cursor-pointer">
-              Restore Backup (.json)
-              <input id="import-input" type="file" accept=".json" class="hidden" />
-            </label>
-            <div class="border-t border-slate-800 my-1"></div>
-            <button id="clear-samples-btn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-950/50 text-amber-300 font-medium">Clear Sample Entries (Start Clean)</button>
-            <button id="reset-default-btn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-rose-950/50 text-rose-300 font-medium">Reset Entire App to Baseline</button>
+          <button class="nav-btn" data-tab="hub">
+            <span>2. Command Hub &amp; Quick Entry</span>
+            <span id="nav-tx-badge" class="nav-badge">0</span>
+          </button>
+          <button class="nav-btn" data-tab="ledgers">
+            <span>3. 3-Account Income &amp; Expense Book</span>
+          </button>
+          <button class="nav-btn" data-tab="balance">
+            <span>4. Assets, Debts &amp; 2027 Roadmap</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Live Wallets & FX Box -->
+      <div class="sidebar-wallets">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);font-weight:800;">Live Isolated Wallets</div>
+        <div class="wallet-row">
+          <span><span class="dot" style="background:var(--emerald)"></span>Personal Wallet</span>
+          <strong id="side-wallet-personal" class="mono text-emerald">K0</strong>
+        </div>
+        <div class="wallet-row">
+          <span><span class="dot" style="background:var(--cyan)"></span>Booxclash Wallet</span>
+          <strong id="side-wallet-booxclash" class="mono text-cyan">K0</strong>
+        </div>
+        <div class="wallet-row">
+          <span><span class="dot" style="background:var(--amber)"></span>Tasheta Stationery</span>
+          <strong id="side-wallet-tasheta" class="mono text-amber">K0</strong>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:2px;">
+          <div class="wallet-row" style="margin-bottom:6px;">
+            <span class="text-muted">FX Rate ($1 USD)</span>
+            <strong class="mono text-emerald">K<span id="side-fx-display">22.72</span></strong>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input id="fx-rate-input" class="input mono" type="number" step="0.01" min="1" value="22.72" />
+            <button id="fx-save-btn" class="btn btn-sm btn-emerald">Set</button>
           </div>
         </div>
       </div>
-    </header>
+    </aside>
 
-    <!-- Main Content Area -->
-    <div class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
-
-      <!-- =================================================================== -->
-      <!-- TAB 1: COMMAND HUB & QUICK ENTRY                                    -->
-      <!-- =================================================================== -->
-      <section id="tab-hub" class="tab-section space-y-6">
-
-        <!-- 5 Executive KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
-          <!-- Consolidated Net Worth -->
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-xs text-slate-400 font-medium">Consolidated Net Worth</div>
-            <div id="kpi-networth" class="text-xl sm:text-2xl font-extrabold font-mono text-white mt-1">-K31,797</div>
-            <div id="kpi-networth-sub" class="text-[11px] text-slate-400 mt-1 font-mono">Assets minus Liabilities</div>
-          </div>
-
-          <!-- Personal Net Cash Flow -->
-          <div class="glass-card emerald-glow rounded-2xl p-4">
-            <div class="flex items-center justify-between text-xs text-emerald-400 font-semibold">
-              <span>Personal Cash Flow</span>
-              <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-[10px]">Personal</span>
-            </div>
-            <div id="kpi-personal-net" class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-400 mt-1">+K1,842</div>
-            <div id="kpi-personal-sub" class="text-[11px] text-slate-400 mt-1 font-mono">In: K10,957 • Out: K9,115</div>
-          </div>
-
-          <!-- Booxclash Net Profit -->
-          <div class="glass-card cyan-glow rounded-2xl p-4">
-            <div class="flex items-center justify-between text-xs text-cyan-400 font-semibold">
-              <span>Booxclash Net Profit</span>
-              <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-[10px]">SaaS</span>
-            </div>
-            <div id="kpi-booxclash-net" class="text-xl sm:text-2xl font-extrabold font-mono text-cyan-400 mt-1">+K1,450</div>
-            <div id="kpi-booxclash-sub" class="text-[11px] text-slate-400 mt-1 font-mono">2 Schools Active</div>
-          </div>
-
-          <!-- Tasheta Stationery Net Profit -->
-          <div class="glass-card amber-glow rounded-2xl p-4">
-            <div class="flex items-center justify-between text-xs text-amber-400 font-semibold">
-              <span>Tasheta Net Profit</span>
-              <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-[10px]">Shop</span>
-            </div>
-            <div id="kpi-tasheta-net" class="text-xl sm:text-2xl font-extrabold font-mono text-amber-400 mt-1">+K1,120</div>
-            <div id="kpi-tasheta-sub" class="text-[11px] text-slate-400 mt-1 font-mono">Stationery & Printing</div>
-          </div>
-
-          <!-- Remaining Short-Term & Installment Debt -->
-          <div class="glass-card rounded-2xl p-4 sm:col-span-2 xl:col-span-1">
-            <div class="text-xs text-rose-400 font-semibold">Short-Term Debt</div>
-            <div id="kpi-short-debt" class="text-xl sm:text-2xl font-extrabold font-mono text-rose-400 mt-1">K4,112</div>
-            <div id="kpi-short-debt-sub" class="text-[11px] text-slate-400 mt-1 font-mono">Target: K0 by Q1 2027</div>
-          </div>
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <div style="font-size:11px;color:var(--emerald);font-weight:700;letter-spacing:0.04em;text-transform:uppercase;">Decision Simulator • 3-Ledger Accounting • 2027 Wealth Engine</div>
+          <h1 id="topbar-title">Decision &amp; Projection Sliders + Lock-In Engine</h1>
         </div>
 
-        <!-- PROMINENT QUICK ENTRY FORM + 3-ACCOUNT P&L SCORECARD -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <div class="topbar-controls">
+          <div style="display:inline-flex;background:var(--bg-input);border:1px solid var(--border);border-radius:10px;padding:3px;">
+            <button id="btn-curr-zmw" class="btn btn-sm btn-emerald" style="border:none;">ZMW (K)</button>
+            <button id="btn-curr-usd" class="btn btn-sm" style="border:none;background:transparent;">USD ($)</button>
+          </div>
+          <button id="btn-export-json" class="btn">Export JSON</button>
+          <label class="btn" style="cursor:pointer;">
+            Restore JSON
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+          <button id="btn-reset-all" class="btn btn-rose">Reset Baseline</button>
+        </div>
+      </header>
 
-          <!-- Left 5 Cols: Record Income or Expenditure Form -->
-          <div id="quick-entry-card" class="glass-card rounded-2xl p-5 xl:col-span-5 space-y-4 border-t-4 border-t-emerald-500">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="font-bold text-base text-white">Record Income or Expenditure</h3>
-                <p class="text-xs text-slate-400">Logs straight to Personal, Booxclash, or Tasheta & updates Assets</p>
+      <div class="content-wrap">
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: WHAT-IF DECISION & PROJECTION SLIDERS + LOCK-IN ENGINE   -->
+        <!-- =============================================================== -->
+        <section id="tab-simulator" class="tab-view" style="display:flex;flex-direction:column;gap:18px;">
+
+          <!-- Top Live Status Strip -->
+          <div class="grid-5">
+            <div class="card">
+              <div class="text-muted" style="font-size:11px;">Chosen Paying Wallet Balance</div>
+              <div id="sim-kpi-wallet" class="mono" style="font-size:20px;font-weight:800;margin-top:4px;">K0</div>
+              <div id="sim-kpi-wallet-sub" class="text-muted mono" style="font-size:11px;margin-top:2px;">Before purchase</div>
+            </div>
+            <div class="card">
+              <div class="text-muted" style="font-size:11px;">Projected Monthly Surplus</div>
+              <div id="sim-kpi-surplus" class="mono text-emerald" style="font-size:20px;font-weight:800;margin-top:4px;">+K0</div>
+              <div id="sim-kpi-surplus-sub" class="text-muted mono" style="font-size:11px;margin-top:2px;">After bills &amp; commitment</div>
+            </div>
+            <div class="card">
+              <div class="text-muted" style="font-size:11px;">Nguzu Loan Payoff Timeline</div>
+              <div id="sim-kpi-nguzu" class="mono text-amber" style="font-size:20px;font-weight:800;margin-top:4px;">—</div>
+              <div id="sim-kpi-nguzu-sub" class="text-muted mono" style="font-size:11px;margin-top:2px;">No Nguzu loan recorded</div>
+            </div>
+            <div class="card">
+              <div class="text-muted" style="font-size:11px;">Safe Cash-Buy Date for Item</div>
+              <div id="sim-kpi-buydate" class="mono text-cyan" style="font-size:20px;font-weight:800;margin-top:4px;">Now</div>
+              <div id="sim-kpi-buydate-sub" class="text-muted mono" style="font-size:11px;margin-top:2px;">Zero debt impact</div>
+            </div>
+            <div class="card">
+              <div class="text-muted" style="font-size:11px;">2027 Wealth Opportunity Cost</div>
+              <div id="sim-kpi-oppcost" class="mono text-rose" style="font-size:20px;font-weight:800;margin-top:4px;">K0</div>
+              <div id="sim-kpi-oppcost-sub" class="text-muted mono" style="font-size:11px;margin-top:2px;">If pulled from ventures</div>
+            </div>
+          </div>
+
+          <!-- Main Split: Left Sliders & Lock-In Controls | Right Live Domino Impact Notifier -->
+          <div class="split-12">
+
+            <!-- LEFT COLUMN: BEFORE YOU BUY SANDBOX + PROJECTION SLIDERS -->
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card" style="border-top:3px solid var(--emerald);display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                  <div>
+                    <h2 style="font-size:16px;font-weight:800;">Before You Buy / Commit Sandbox</h2>
+                    <p class="text-muted" style="font-size:12px;">Slide any figure below to see everything else it affects before spending a single kwacha.</p>
+                  </div>
+                  <span id="lock-status-pill" class="pill pill-personal">UNLOCKED</span>
+                </div>
+
+                <!-- Item Name, Paying Wallet, One-Time vs Monthly -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <div style="grid-column:1 / -1;">
+                    <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">What do you want to buy or commit to?</label>
+                    <input id="sim-item-name" class="input" type="text" value="" placeholder="e.g., Fridge, Deep Freezer, School Ads..." />
+                  </div>
+                  <div>
+                    <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">Which Wallet Pays?</label>
+                    <select id="sim-wallet" class="select">
+                      <option value="Personal">Personal Wallet</option>
+                      <option value="Booxclash">Booxclash Wallet</option>
+                      <option value="Tasheta Stationery">Tasheta Stationery Wallet</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">Payment Type</label>
+                    <select id="sim-freq" class="select">
+                      <option value="once">One-Time Purchase</option>
+                      <option value="monthly">Monthly Recurring</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Slider 1: Planned Purchase Amount -->
+                <div class="slider-group" style="border-color:rgba(16,185,129,0.4);">
+                  <div class="slider-head">
+                    <strong class="text-emerald">Planned Purchase / Commitment Amount</strong>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="mono text-muted">K</span>
+                      <input id="sim-amt-num" class="input mono" type="number" min="0" max="25000" step="50" value="0" style="width:95px;padding:4px 8px;text-align:right;font-weight:800;" />
+                    </div>
+                  </div>
+                  <input id="sim-amt-range" type="range" min="0" max="25000" step="50" value="0" />
+                </div>
+
+                <!-- Monthly Cash-Flow & Business Sliders -->
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-top:2px;">Adjust Monthly Levers &amp; Business Targets</div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <span>Monthly Food &amp; Groceries</span>
+                    <strong id="lbl-food" class="mono text-main">K0</strong>
+                  </div>
+                  <input id="sld-food" type="range" min="0" max="5000" step="50" value="0" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <span>Monthly Rent &amp; Housing</span>
+                    <strong id="lbl-rent" class="mono text-main">K0</strong>
+                  </div>
+                  <input id="sld-rent" type="range" min="0" max="4000" step="50" value="0" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <span>ZESCO, Water &amp; Transport</span>
+                    <strong id="lbl-utils" class="mono text-main">K0</strong>
+                  </div>
+                  <input id="sld-utils" type="range" min="0" max="1500" step="25" value="0" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <span>Nguzu Loan Monthly Installment</span>
+                    <strong id="lbl-nguzu" class="mono text-amber">K0</strong>
+                  </div>
+                  <input id="sld-nguzu" type="range" min="0" max="5000" step="25" value="0" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <span>Extra Side Income / Receivables Collected</span>
+                    <strong id="lbl-side" class="mono text-emerald">K0</strong>
+                  </div>
+                  <input id="sld-side" type="range" min="0" max="10000" step="100" value="0" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <span>Booxclash Active Schools (2027 Scale)</span>
+                    <strong id="lbl-schools" class="mono text-cyan">0 Schools</strong>
+                  </div>
+                  <input id="sld-schools" type="range" min="0" max="100" step="1" value="0" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <span>Tasheta Stationery Monthly Reinvestment</span>
+                    <strong id="lbl-tasheta" class="mono text-amber">K0</strong>
+                  </div>
+                  <input id="sld-tasheta" type="range" min="0" max="10000" step="100" value="0" />
+                </div>
+
+                <!-- LOCK IN & WISHLIST ACTION BUTTONS -->
+                <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:6px;">
+                  <button id="btn-lock-plan" type="button" class="btn btn-emerald" style="flex:1;padding:11px;">
+                    Lock In This Projection
+                  </button>
+                  <button id="btn-save-wishlist" type="button" class="btn btn-cyan" style="padding:11px;">
+                    + Save to Safe-Buy Queue
+                  </button>
+                </div>
               </div>
-              <span id="edit-mode-badge" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[11px] font-bold">Editing Entry</span>
             </div>
 
-            <form id="tx-form" class="space-y-3.5">
-              <input type="hidden" id="tx-edit-id" value="" />
+            <!-- RIGHT COLUMN: REAL-TIME DOMINO IMPACT NOTIFICATIONS + LOCKED PLAN TRACKER -->
+            <div style="display:flex;flex-direction:column;gap:16px;">
 
-              <!-- Step 1: Select Account / Ledger -->
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">1. Select Account / Venture</label>
-                <div class="grid grid-cols-3 gap-2">
-                  <button type="button" data-ledger-choice="Personal" class="ledger-pill py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center bg-emerald-500/20 border-emerald-500 text-emerald-300">
-                    Personal
-                  </button>
-                  <button type="button" data-ledger-choice="Booxclash" class="ledger-pill py-2.5 px-2 rounded-xl text-xs font-semibold border transition text-center bg-slate-900 border-slate-700 text-slate-300 hover:border-cyan-500/50">
-                    Booxclash
-                  </button>
-                  <button type="button" data-ledger-choice="Tasheta Stationery" class="ledger-pill py-2.5 px-2 rounded-xl text-xs font-semibold border transition text-center bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/50">
-                    Tasheta
-                  </button>
+              <!-- 1. Live Verdict Notification Banner -->
+              <div id="verdict-banner" class="verdict-banner verdict-caution">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong id="verdict-badge" style="font-size:12px;text-transform:uppercase;letter-spacing:0.06em;">Analyzing Decision Impact...</strong>
+                  <span id="verdict-wallet-tag" class="mono" style="font-size:11px;font-weight:700;">Wallet: Personal</span>
                 </div>
-                <input type="hidden" id="tx-ledger" value="Personal" />
+                <div id="verdict-headline" style="font-size:16px;font-weight:800;color:#fff;"></div>
+                <p id="verdict-advice" style="font-size:12.5px;line-height:1.55;"></p>
               </div>
 
-              <!-- Step 2: Money In (Income) vs Money Out (Expenditure) -->
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">2. Transaction Direction</label>
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" data-type-choice="income" class="type-pill py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 border-emerald-400">
-                    <span>+ Money In (Income)</span>
-                  </button>
-                  <button type="button" data-type-choice="expense" class="type-pill py-2.5 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 bg-slate-900 text-slate-300 border-slate-700 hover:border-rose-500/50">
-                    <span>- Money Out (Expense)</span>
-                  </button>
+              <!-- 2. "What Else Will Be Impacted" 5-Point Domino Cascade -->
+              <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                  <h3 style="font-size:15px;font-weight:800;">What Else Will Be Impacted (Domino Effect)</h3>
+                  <p class="text-muted" style="font-size:12px;">Live chain-reaction across your cash wallets, debt-free timeline, household essentials, and 2027 business growth:</p>
                 </div>
-                <input type="hidden" id="tx-type" value="income" />
+                <div id="domino-list" style="display:flex;flex-direction:column;gap:10px;"></div>
               </div>
 
-              <!-- Step 3: Amount, Currency & Date -->
-              <div class="grid grid-cols-12 gap-2.5">
-                <div class="col-span-5">
-                  <label for="tx-amount" class="block text-[11px] text-slate-400 mb-1">Amount</label>
-                  <input id="tx-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-mono font-bold text-white focus:outline-none focus:border-emerald-500" />
+              <!-- 3. Locked Projection vs. Actual Ledger Spend Monitor -->
+              <div class="card" style="border-top:3px solid var(--cyan);display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                  <div>
+                    <h3 style="font-size:15px;font-weight:800;">Locked Projection vs. Actual Spend</h3>
+                    <p id="locked-timestamp" class="text-muted" style="font-size:11px;">No projection locked yet — click "Lock In This Projection" on the left to freeze your targets.</p>
+                  </div>
+                  <button id="btn-unlock-plan" class="btn btn-sm btn-rose hidden">Unlock / Clear Lock</button>
                 </div>
-                <div class="col-span-3">
-                  <label for="tx-currency" class="block text-[11px] text-slate-400 mb-1">Currency</label>
-                  <select id="tx-currency" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2.5 text-xs font-mono font-bold text-slate-200 focus:outline-none focus:border-emerald-500">
-                    <option value="ZMW">ZMW (K)</option>
-                    <option value="USD">USD ($)</option>
+                <div id="locked-comparison-box"></div>
+              </div>
+
+              <!-- 4. Safe-Buy Target Queue (Wish-List with Cash Unlock Progress) -->
+              <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <h3 style="font-size:15px;font-weight:800;">Safe-Buy Goal Queue (Zero-Debt Purchases)</h3>
+                    <p class="text-muted" style="font-size:12px;">Items you want to buy—automatically tracked against your Personal surplus so you buy in cash without hurting Booxclash or Tasheta.</p>
+                  </div>
+                </div>
+                <div id="wishlist-container" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: COMMAND HUB & QUICK INCOME/EXPENSE ENTRY                 -->
+        <!-- =============================================================== -->
+        <section id="tab-hub" class="tab-view hidden" style="display:flex;flex-direction:column;gap:18px;">
+          <div class="grid-5">
+            <div class="card">
+              <div class="text-muted" style="font-size:11px;">Consolidated Net Worth</div>
+              <div id="hub-networth" class="mono" style="font-size:20px;font-weight:800;margin-top:4px;">K0</div>
+              <div id="hub-networth-sub" class="text-muted mono" style="font-size:11px;">Assets − Liabilities</div>
+            </div>
+            <div class="card">
+              <div class="text-emerald" style="font-size:11px;font-weight:700;">Personal Net Cash Flow</div>
+              <div id="hub-per-net" class="mono text-emerald" style="font-size:20px;font-weight:800;margin-top:4px;">+K0</div>
+              <div id="hub-per-sub" class="text-muted mono" style="font-size:11px;">In / Out</div>
+            </div>
+            <div class="card">
+              <div class="text-cyan" style="font-size:11px;font-weight:700;">Booxclash Net Profit</div>
+              <div id="hub-bx-net" class="mono text-cyan" style="font-size:20px;font-weight:800;margin-top:4px;">+K0</div>
+              <div id="hub-bx-sub" class="text-muted mono" style="font-size:11px;">In / Out</div>
+            </div>
+            <div class="card">
+              <div class="text-amber" style="font-size:11px;font-weight:700;">Tasheta Stationery Profit</div>
+              <div id="hub-ts-net" class="mono text-amber" style="font-size:20px;font-weight:800;margin-top:4px;">+K0</div>
+              <div id="hub-ts-sub" class="text-muted mono" style="font-size:11px;">In / Out</div>
+            </div>
+            <div class="card">
+              <div class="text-rose" style="font-size:11px;font-weight:700;">Remaining Non-Bank Debt</div>
+              <div id="hub-short-debt" class="mono text-rose" style="font-size:20px;font-weight:800;margin-top:4px;">K0</div>
+              <div class="text-muted mono" style="font-size:11px;">Short-Term &amp; Installment</div>
+            </div>
+          </div>
+
+          <div class="split-12">
+            <!-- Record Income or Expense Form -->
+            <div class="card" style="border-top:3px solid var(--emerald);display:flex;flex-direction:column;gap:12px;">
+              <h3 style="font-size:16px;font-weight:800;">Record Income or Expenditure</h3>
+              <p class="text-muted" style="font-size:12px;">Log money made or spent in <strong>Personal</strong>, <strong>Booxclash</strong>, or <strong>Tasheta Stationery</strong>.</p>
+              <form id="tx-entry-form" style="display:flex;flex-direction:column;gap:11px;">
+                <div>
+                  <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">Account / Venture</label>
+                  <select id="tx-ledger" class="select">
+                    <option value="Personal">Personal Account</option>
+                    <option value="Booxclash">Booxclash EdTech</option>
+                    <option value="Tasheta Stationery">Tasheta Stationery</option>
                   </select>
                 </div>
-                <div class="col-span-4">
-                  <label for="tx-date" class="block text-[11px] text-slate-400 mb-1">Date</label>
-                  <input id="tx-date" type="date" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500" />
-                </div>
-              </div>
-
-              <!-- Step 4: Dynamic Category -->
-              <div>
-                <label for="tx-category" class="block text-[11px] text-slate-400 mb-1">Category</label>
-                <select id="tx-category" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-medium text-white focus:outline-none focus:border-emerald-500"></select>
-              </div>
-
-              <!-- Step 5: Description / Note -->
-              <div>
-                <label for="tx-desc" class="block text-[11px] text-slate-400 mb-1">Description / Note</label>
-                <input id="tx-desc" type="text" required placeholder="e.g., School #2 Term Subscription or A4 Ream Restock" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
-              </div>
-
-              <!-- Submit / Cancel -->
-              <div class="flex items-center gap-2 pt-1">
-                <button id="tx-submit-btn" type="submit" class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs tracking-wide transition shadow-lg">
-                  Save Income to Personal Ledger
-                </button>
-                <button id="tx-cancel-edit" type="button" class="hidden py-3 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs">
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <!-- Right 7 Cols: 3-Account P&L Scorecard + SVG Comparison Chart -->
-          <div class="xl:col-span-7 space-y-6">
-
-            <!-- 3-Column Venture & Personal P&L Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <!-- Personal Card -->
-              <div class="glass-card rounded-2xl p-4 border-t-2 border-t-emerald-500 flex flex-col justify-between gap-3">
                 <div>
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-emerald-400">Personal Ledger</span>
-                    <span id="card-per-margin" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">17% saved</span>
+                  <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">Direction</label>
+                  <select id="tx-type" class="select">
+                    <option value="income">+ Money In (Income / Revenue)</option>
+                    <option value="expense">- Money Out (Expenditure / Restock)</option>
+                  </select>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <div>
+                    <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">Amount (ZMW)</label>
+                    <input id="tx-amount" class="input mono" type="number" step="0.01" min="0.01" required placeholder="0.00" />
                   </div>
-                  <div class="mt-3 space-y-1.5 text-xs">
-                    <div class="flex justify-between"><span class="text-slate-400">Money In:</span><span id="card-per-in" class="font-mono text-emerald-400 font-semibold">K10,957</span></div>
-                    <div class="flex justify-between"><span class="text-slate-400">Money Out:</span><span id="card-per-out" class="font-mono text-rose-400 font-semibold">K9,115</span></div>
-                    <div class="pt-1.5 border-t border-slate-800 flex justify-between font-bold">
-                      <span class="text-slate-200">Net Cash:</span>
-                      <span id="card-per-net" class="font-mono text-white">+K1,842</span>
-                    </div>
+                  <div>
+                    <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">Date</label>
+                    <input id="tx-date" class="input mono" type="date" required />
                   </div>
                 </div>
-                <button data-open-ledger="Personal" class="open-ledger-btn w-full py-2 rounded-xl bg-slate-900 hover:bg-emerald-500/20 text-emerald-300 border border-slate-800 hover:border-emerald-500/40 text-[11px] font-semibold transition">
-                  Open Personal Ledger &rarr;
-                </button>
-              </div>
-
-              <!-- Booxclash Card -->
-              <div class="glass-card rounded-2xl p-4 border-t-2 border-t-cyan-400 flex flex-col justify-between gap-3">
                 <div>
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-cyan-400">Booxclash</span>
-                    <span id="card-bx-margin" class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">81% margin</span>
-                  </div>
-                  <div class="mt-3 space-y-1.5 text-xs">
-                    <div class="flex justify-between"><span class="text-slate-400">Revenue In:</span><span id="card-bx-in" class="font-mono text-emerald-400 font-semibold">K1,800</span></div>
-                    <div class="flex justify-between"><span class="text-slate-400">Expenses Out:</span><span id="card-bx-out" class="font-mono text-rose-400 font-semibold">K350</span></div>
-                    <div class="pt-1.5 border-t border-slate-800 flex justify-between font-bold">
-                      <span class="text-slate-200">Net Profit:</span>
-                      <span id="card-bx-net" class="font-mono text-cyan-300">+K1,450</span>
-                    </div>
-                  </div>
+                  <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">Category</label>
+                  <select id="tx-category" class="select"></select>
                 </div>
-                <button data-open-ledger="Booxclash" class="open-ledger-btn w-full py-2 rounded-xl bg-slate-900 hover:bg-cyan-500/20 text-cyan-300 border border-slate-800 hover:border-cyan-500/40 text-[11px] font-semibold transition">
-                  Open Booxclash Ledger &rarr;
-                </button>
-              </div>
-
-              <!-- Tasheta Stationery Card -->
-              <div class="glass-card rounded-2xl p-4 border-t-2 border-t-amber-400 flex flex-col justify-between gap-3">
                 <div>
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-amber-400">Tasheta Stationery</span>
-                    <span id="card-ts-margin" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">33% margin</span>
-                  </div>
-                  <div class="mt-3 space-y-1.5 text-xs">
-                    <div class="flex justify-between"><span class="text-slate-400">Sales In:</span><span id="card-ts-in" class="font-mono text-emerald-400 font-semibold">K3,400</span></div>
-                    <div class="flex justify-between"><span class="text-slate-400">Stock & Costs:</span><span id="card-ts-out" class="font-mono text-rose-400 font-semibold">K2,280</span></div>
-                    <div class="pt-1.5 border-t border-slate-800 flex justify-between font-bold">
-                      <span class="text-slate-200">Net Profit:</span>
-                      <span id="card-ts-net" class="font-mono text-amber-300">+K1,120</span>
-                    </div>
+                  <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">Description</label>
+                  <input id="tx-desc" class="input" type="text" required placeholder="e.g., School subscription or A4 ream restock" />
+                </div>
+                <button type="submit" class="btn btn-emerald" style="padding:11px;margin-top:4px;">Save Entry &amp; Update Wallets</button>
+              </form>
+            </div>
+
+            <!-- SVG Bar Chart + Recent Feed -->
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <div>
+                    <h3 style="font-size:15px;font-weight:800;">Income vs. Expenditure Across All 3 Accounts</h3>
+                    <p class="text-muted" style="font-size:11px;">Green = Money In • Red = Money Out</p>
                   </div>
                 </div>
-                <button data-open-ledger="Tasheta Stationery" class="open-ledger-btn w-full py-2 rounded-xl bg-slate-900 hover:bg-amber-500/20 text-amber-300 border border-slate-800 hover:border-amber-500/40 text-[11px] font-semibold transition">
-                  Open Tasheta Ledger &rarr;
-                </button>
+                <div id="hub-svg-chart"></div>
+              </div>
+
+              <div class="card">
+                <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Recent Transactions</h3>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>Date</th><th>Ledger</th><th>Category</th><th>Description</th><th style="text-align:right;">Amount</th></tr>
+                    </thead>
+                    <tbody id="hub-recent-tbody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
-
-            <!-- Custom SVG Grouped Bar Chart: Income vs Expenditure Across All 3 Accounts -->
-            <div class="glass-card rounded-2xl p-5">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div>
-                  <h3 class="font-bold text-sm sm:text-base text-white">Income vs. Expenditure by Account</h3>
-                  <p class="text-xs text-slate-400">Live comparison across Personal, Booxclash, and Tasheta Stationery</p>
-                </div>
-                <div class="flex items-center gap-4 text-xs">
-                  <span class="flex items-center gap-1.5 text-emerald-400 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Money In</span>
-                  <span class="flex items-center gap-1.5 text-rose-400 font-medium"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Money Out</span>
-                </div>
-              </div>
-              <div id="hub-bar-chart" class="w-full"></div>
-            </div>
-
           </div>
-        </div>
+        </section>
 
-        <!-- Recent Transactions Feed -->
-        <div class="glass-card rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="font-bold text-sm sm:text-base text-white">Latest Recorded Transactions</h3>
-              <p class="text-xs text-slate-400">Most recent entries across Personal, Booxclash & Tasheta Stationery</p>
+        <!-- =============================================================== -->
+        <!-- TAB 3: FULL 3-ACCOUNT LEDGERS                                   -->
+        <!-- =============================================================== -->
+        <section id="tab-ledgers" class="tab-view hidden" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button class="btn btn-sm btn-emerald ledger-flt-btn" data-flt="ALL">All 3 Ledgers</button>
+              <button class="btn btn-sm ledger-flt-btn" data-flt="Personal">Personal</button>
+              <button class="btn btn-sm ledger-flt-btn" data-flt="Booxclash">Booxclash</button>
+              <button class="btn btn-sm ledger-flt-btn" data-flt="Tasheta Stationery">Tasheta Stationery</button>
             </div>
-            <button data-open-ledger="ALL" class="open-ledger-btn text-xs font-semibold text-emerald-400 hover:text-emerald-300">View Full Accounting Book &rarr;</button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                  <th class="py-2.5 pr-2">Date</th>
-                  <th class="py-2.5 px-2">Ledger</th>
-                  <th class="py-2.5 px-2">Category</th>
-                  <th class="py-2.5 px-2">Description</th>
-                  <th class="py-2.5 pl-2 text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody id="recent-tx-tbody" class="divide-y divide-slate-800/70"></tbody>
-            </table>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- =================================================================== -->
-      <!-- TAB 2: DEDICATED INCOME & EXPENSE LEDGERS                           -->
-      <!-- =================================================================== -->
-      <section id="tab-ledgers" class="tab-section hidden space-y-6">
-
-        <!-- Account Filter Pills & Controls -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <!-- Account Tabs -->
-            <div class="flex flex-wrap items-center gap-2">
-              <button data-filter-ledger="ALL" class="ledger-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition">All Ledgers</button>
-              <button data-filter-ledger="Personal" class="ledger-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-emerald-500/40 transition">Personal</button>
-              <button data-filter-ledger="Booxclash" class="ledger-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-cyan-500/40 transition">Booxclash</button>
-              <button data-filter-ledger="Tasheta Stationery" class="ledger-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-amber-500/40 transition">Tasheta Stationery</button>
-            </div>
-
-            <!-- Export Filtered CSV + Add Entry -->
-            <div class="flex items-center gap-2">
-              <button id="export-filtered-csv" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
-                Export Filtered CSV
-              </button>
-              <button id="ledger-add-jump" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
-                + Add Entry
-              </button>
+            <div style="display:flex;gap:8px;">
+              <select id="flt-type" class="select" style="width:auto;">
+                <option value="ALL">Income + Expense</option>
+                <option value="income">+ Income Only</option>
+                <option value="expense">- Expense Only</option>
+              </select>
+              <button id="btn-export-csv" class="btn btn-sm btn-cyan">Export CSV</button>
             </div>
           </div>
 
-          <!-- Secondary Filters: Type, Month, Search -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800/80">
-            <select id="filter-type" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
-              <option value="ALL">All Types (Income + Expenditure)</option>
-              <option value="income">+ Income Only (Money Made)</option>
-              <option value="expense">- Expenditure Only (Money Spent)</option>
-            </select>
-            <input id="filter-month" type="month" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500" />
-            <input id="filter-search" type="text" placeholder="Search description or category..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-        </div>
-
-        <!-- Filtered Summary Strip -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-xs text-slate-400">Filtered Money In</div>
-            <div id="flt-income" class="text-lg sm:text-xl font-extrabold font-mono text-emerald-400 mt-0.5">K0</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-xs text-slate-400">Filtered Money Out</div>
-            <div id="flt-expense" class="text-lg sm:text-xl font-extrabold font-mono text-rose-400 mt-0.5">K0</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-xs text-slate-400">Net Profit / Surplus</div>
-            <div id="flt-net" class="text-lg sm:text-xl font-extrabold font-mono text-white mt-0.5">K0</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-xs text-slate-400">Entries Shown</div>
-            <div id="flt-count" class="text-lg sm:text-xl font-extrabold font-mono text-amber-400 mt-0.5">0</div>
-          </div>
-        </div>
-
-        <!-- Category Breakdown Bars + Full Interactive Table -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Category Breakdown (4 Cols) -->
-          <div class="glass-card rounded-2xl p-5 lg:col-span-4 space-y-4">
-            <div>
-              <h3 class="font-bold text-sm text-white">Category Breakdown</h3>
-              <p class="text-xs text-slate-400">Top income sources & expense drains for current view</p>
-            </div>
-            <div id="category-breakdown-list" class="space-y-3 text-xs"></div>
-          </div>
-
-          <!-- Transactions Table (8 Cols) -->
-          <div class="glass-card rounded-2xl p-5 lg:col-span-8 space-y-3">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
                 <thead>
-                  <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                    <th class="py-2.5 pr-2">Date</th>
-                    <th class="py-2.5 px-2">Ledger</th>
-                    <th class="py-2.5 px-2">Category</th>
-                    <th class="py-2.5 px-2">Description</th>
-                    <th class="py-2.5 px-2 text-right">Amount</th>
-                    <th class="py-2.5 pl-2 text-right">Actions</th>
-                  </tr>
+                  <tr><th>Date</th><th>Account</th><th>Category</th><th>Description</th><th style="text-align:right;">Amount</th><th style="text-align:right;">Action</th></tr>
                 </thead>
-                <tbody id="full-ledger-tbody" class="divide-y divide-slate-800/70"></tbody>
+                <tbody id="full-ledger-tbody"></tbody>
               </table>
             </div>
           </div>
-        </div>
+        </section>
 
-      </section>
-
-      <!-- =================================================================== -->
-      <!-- TAB 3: ASSETS, LIABILITIES & DEBT PAYOFF                            -->
-      <!-- =================================================================== -->
-      <section id="tab-balance" class="tab-section hidden space-y-6">
-
-        <!-- Balance Sheet Totals Strip -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="glass-card emerald-glow rounded-2xl p-4">
-            <div class="text-xs text-slate-400">Total Assets (Live Wallets + Fixed/Stock)</div>
-            <div id="bs-total-assets" class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-400 mt-1">K40,905</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-xs text-slate-400">Total Liabilities (Short-Term + Bank/Payroll)</div>
-            <div id="bs-total-liabilities" class="text-xl sm:text-2xl font-extrabold font-mono text-rose-400 mt-1">K72,702</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
-            <div class="text-xs text-slate-400">Net Worth Position</div>
-            <div id="bs-net-worth" class="text-xl sm:text-2xl font-extrabold font-mono text-white mt-1">-K31,797</div>
-          </div>
-        </div>
-
-        <!-- Assets & Liabilities Two-Column Grid -->
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-
-          <!-- ASSETS TABLE -->
-          <div class="glass-card rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-              <div>
-                <h3 class="font-bold text-base text-emerald-400">Assets & Live Venture Wallets</h3>
-                <p class="text-xs text-slate-400">Wallet balances sync live from your ledgers; collect receivables in 1 click</p>
+        <!-- =============================================================== -->
+        <!-- TAB 4: ASSETS, LIABILITIES & 2027 GLOBAL SCALING ROADMAP        -->
+        <!-- =============================================================== -->
+        <section id="tab-balance" class="tab-view hidden" style="display:flex;flex-direction:column;gap:18px;">
+          <div class="grid-2">
+            <!-- Assets Card -->
+            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <h3 style="font-size:15px;font-weight:800;color:var(--emerald);">Assets &amp; Live Wallets</h3>
+                  <p class="text-muted" style="font-size:11px;">Wallets auto-sync from your 3 ledgers; collect pending receivables in 1 click.</p>
+                </div>
+                <button id="btn-toggle-asset" class="btn btn-sm btn-emerald">+ Add Asset</button>
               </div>
-              <button id="toggle-add-asset" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">+ Add Asset</button>
+              <form id="form-add-asset" class="hidden" style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;">
+                <input id="new-asset-name" class="input" type="text" required placeholder="Asset name" />
+                <input id="new-asset-val" class="input mono" type="number" required placeholder="Value (K)" />
+                <button type="submit" class="btn btn-sm btn-emerald">Save</button>
+              </form>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Asset</th><th>Type</th><th style="text-align:right;">Value</th><th style="text-align:right;">Action</th></tr></thead>
+                  <tbody id="assets-tbody"></tbody>
+                </table>
+              </div>
             </div>
 
-            <!-- Add Asset Form -->
-            <form id="add-asset-form" class="hidden bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3.5 space-y-2.5">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input id="asset-name" type="text" required placeholder="Asset name (e.g., Tasheta Printer)" class="sm:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-                <select id="asset-cat" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200">
-                  <option value="Venture IP">Venture IP</option>
-                  <option value="Inventory">Inventory</option>
-                  <option value="Receivable">Receivable</option>
-                  <option value="Cash Reserve">Cash Reserve</option>
-                  <option value="Equipment">Equipment</option>
-                </select>
+            <!-- Liabilities Card -->
+            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <h3 style="font-size:15px;font-weight:800;color:var(--rose);">Liabilities &amp; Debt Elimination</h3>
+                  <p class="text-muted" style="font-size:11px;">Click <strong>Pay &amp; Log</strong> to reduce debt and automatically record the expense.</p>
+                </div>
+                <button id="btn-toggle-liab" class="btn btn-sm btn-rose">+ Add Debt</button>
               </div>
-              <div class="flex items-center gap-2">
-                <input id="asset-value" type="number" step="1" min="0" required placeholder="Value in ZMW" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-500" />
-                <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400">Save</button>
+              <form id="form-add-liab" class="hidden" style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;">
+                <input id="new-liab-name" class="input" type="text" required placeholder="Creditor" />
+                <input id="new-liab-bal" class="input mono" type="number" required placeholder="Balance" />
+                <input id="new-liab-step" class="input mono" type="number" required placeholder="Monthly" />
+                <button type="submit" class="btn btn-sm btn-rose">Save</button>
+              </form>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Creditor / Loan</th><th style="text-align:right;">Step</th><th style="text-align:right;">Balance</th><th style="text-align:right;">Action</th></tr></thead>
+                  <tbody id="liabilities-tbody"></tbody>
+                </table>
               </div>
-            </form>
-
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                    <th class="py-2.5 pr-2">Asset</th>
-                    <th class="py-2.5 px-2">Type</th>
-                    <th class="py-2.5 px-2 text-right">Value</th>
-                    <th class="py-2.5 pl-2 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="assets-tbody" class="divide-y divide-slate-800/70"></tbody>
-              </table>
             </div>
           </div>
 
-          <!-- LIABILITIES & DEBT ELIMINATION TRACKER -->
-          <div class="glass-card rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-              <div>
-                <h3 class="font-bold text-base text-rose-400">Liabilities & Debt Elimination</h3>
-                <p class="text-xs text-slate-400">Click <strong>Pay & Log</strong> to reduce debt AND record the expense in your Personal ledger</p>
-              </div>
-              <button id="toggle-add-liability" class="px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-bold text-xs transition">+ Add Debt</button>
-            </div>
-
-            <!-- Add Liability Form -->
-            <form id="add-liability-form" class="hidden bg-slate-900/90 border border-rose-500/30 rounded-xl p-3.5 space-y-2.5">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input id="liab-name" type="text" required placeholder="Creditor name" class="sm:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500" />
-                <select id="liab-tier" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200">
-                  <option value="Small Debt">Small Debt</option>
-                  <option value="Installment">Installment</option>
-                  <option value="Bank / Payroll">Bank / Payroll</option>
-                </select>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input id="liab-balance" type="number" step="1" min="0" required placeholder="Balance (ZMW)" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white" />
-                <input id="liab-monthly" type="number" step="1" min="0" required placeholder="Installment (ZMW)" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white" />
-                <button type="submit" class="px-4 py-2 rounded-lg bg-rose-500 text-slate-950 font-bold text-xs hover:bg-rose-400">Save</button>
-              </div>
-            </form>
-
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                    <th class="py-2.5 pr-2">Creditor / Loan</th>
-                    <th class="py-2.5 px-2 text-right">Step</th>
-                    <th class="py-2.5 px-2 text-right">Balance</th>
-                    <th class="py-2.5 pl-2 text-right">Pay & Log</th>
-                  </tr>
-                </thead>
-                <tbody id="liabilities-tbody" class="divide-y divide-slate-800/70"></tbody>
-              </table>
-            </div>
+          <!-- 2027 Growth Blockers & Smart Execution Rules -->
+          <div class="card" style="border-top:3px solid var(--amber);display:flex;flex-direction:column;gap:12px;">
+            <h3 style="font-size:15px;font-weight:800;">Asset-Growth Blockers &amp; 2027 Global Execution Checklist</h3>
+            <div id="blockers-container" class="grid-2"></div>
           </div>
+        </section>
 
-        </div>
-      </section>
+      </div>
+    </main>
+  </div>
 
-      <!-- =================================================================== -->
-      <!-- TAB 4: ASSET GROWTH BLOCKERS & 2027 GLOBAL SCALING SIMULATOR        -->
-      <!-- =================================================================== -->
-      <section id="tab-growth" class="tab-section hidden space-y-6">
-
-        <!-- Live Diagnostic Header -->
-        <div class="glass-card rounded-2xl p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 border-l-4 border-l-amber-400">
-          <div class="space-y-1 max-w-2xl">
-            <h3 class="text-base sm:text-lg font-bold text-white">Live Asset-Growth Diagnostic & "Work Smart" Checklist</h3>
-            <p class="text-xs text-slate-400">
-              Your diagnostic tracks live metrics from your ledgers and balance sheet. Tick off execution milestones below to raise your Wealth Readiness Score.
-            </p>
-          </div>
-          <div class="flex items-center gap-4 bg-slate-900 border border-slate-800 rounded-2xl px-5 py-3 shrink-0">
-            <div>
-              <div class="text-[10px] uppercase tracking-wider text-slate-400">Wealth Readiness</div>
-              <div id="readiness-score" class="text-2xl font-extrabold font-mono text-emerald-400">25%</div>
-            </div>
-            <div class="h-9 w-px bg-slate-800"></div>
-            <div>
-              <div class="text-[10px] uppercase tracking-wider text-slate-400">Venture Profit Share</div>
-              <div id="venture-share-kpi" class="text-lg font-bold font-mono text-amber-400">58%</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Live Auto-Calculated Blocker Metrics + Interactive Checklist -->
-        <div id="blockers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
-
-        <!-- 2027 GLOBAL SCALING SIMULATOR (BOOXCLASH & TASHETA) -->
-        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-6 border-t-4 border-t-cyan-400">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-            <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">2027 Global Expansion Engine</span>
-              <h3 class="text-lg font-bold text-white mt-1">Booxclash Global SaaS + Tasheta Stationery Simulator</h3>
-              <p class="text-xs text-slate-400">Model how scaling Booxclash from 2 schools to global schools and compounding Tasheta stock builds 2027 wealth</p>
-            </div>
-            <div class="text-right">
-              <div class="text-xs text-slate-400">Projected Q4 2027 Cumulative Wealth Added</div>
-              <div id="sim-q4-wealth" class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-400">+K184,500</div>
-            </div>
-          </div>
-
-          <!-- Sliders & SVG Growth Curve -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <!-- Sliders (5 Cols) -->
-            <div class="lg:col-span-5 space-y-4">
-              <div>
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="text-cyan-300 font-semibold">Booxclash Subscribed Schools (2027 Target)</span>
-                  <span id="sim-schools-val" class="font-mono font-bold text-white">25 Schools</span>
-                </div>
-                <input id="sim-schools" type="range" min="0" max="150" step="1" value="0" class="w-full cursor-pointer" />
-                <div class="flex justify-between text-[10px] text-slate-500 font-mono"><span>2 (Now)</span><span>30 (ZM)</span><span>80 (Africa)</span><span>150 (Global)</span></div>
-              </div>
-
-              <div>
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="text-cyan-300 font-semibold">Booxclash Monthly Fee / School (USD)</span>
-                  <span id="sim-fee-val" class="font-mono font-bold text-white">$45/mo (K1,022)</span>
-                </div>
-                <input id="sim-fee" type="range" min="0" max="100" step="5" value="0" class="w-full cursor-pointer" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="text-amber-300 font-semibold">Tasheta Stationery Monthly Sales (ZMW)</span>
-                  <span id="sim-ts-rev-val" class="font-mono font-bold text-white">K12,000 / mo</span>
-                </div>
-                <input id="sim-ts-rev" type="range" min="0" max="35000" step="500" value="0" class="w-full cursor-pointer" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="text-amber-300 font-semibold">Tasheta Net Margin (%)</span>
-                  <span id="sim-ts-margin-val" class="font-mono font-bold text-white">28%</span>
-                </div>
-                <input id="sim-ts-margin" type="range" min="0" max="45" step="1" value="0" class="w-full cursor-pointer" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="text-emerald-300 font-semibold">Venture Profit Reinvestment Rate (%)</span>
-                  <span id="sim-reinvest-val" class="font-mono font-bold text-white">70%</span>
-                </div>
-                <input id="sim-reinvest" type="range" min="0" max="95" step="5" value="0" class="w-full cursor-pointer" />
-              </div>
-            </div>
-
-            <!-- SVG Q1-Q4 2027 Growth Curve & Quarterly Cards (7 Cols) -->
-            <div class="lg:col-span-7 space-y-4">
-              <div id="sim-growth-chart" class="w-full bg-slate-950/80 border border-slate-800 rounded-2xl p-4"></div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                  <div class="text-[10px] font-mono text-slate-400">Q1 2027</div>
-                  <div id="sim-q1" class="text-sm font-extrabold font-mono text-white mt-0.5">K24,000</div>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                  <div class="text-[10px] font-mono text-slate-400">Q2 2027</div>
-                  <div id="sim-q2" class="text-sm font-extrabold font-mono text-cyan-300 mt-0.5">K64,000</div>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                  <div class="text-[10px] font-mono text-slate-400">Q3 2027</div>
-                  <div id="sim-q3" class="text-sm font-extrabold font-mono text-amber-300 mt-0.5">K120,000</div>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-900 border border-emerald-500/40">
-                  <div class="text-[10px] font-mono text-emerald-400">Q4 2027</div>
-                  <div id="sim-q4" class="text-sm font-extrabold font-mono text-emerald-400 mt-0.5">K184,500</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </section>
-
-    </div>
-  </main>
-
-  <!-- Zero-Dependency Vanilla JS Engine -->
   <script>
     (function () {
-      const STORAGE_KEY = 'wealth_venture_three_ledgers_v2';
+      const STORAGE_KEY = 'wealth_venture_decision_engine_v3';
+      const TODAY = new Date().toISOString().slice(0, 10);
 
-      // Dynamic Category Map per Account & Type
       const CATEGORIES = {
         Personal: {
           income: ['Salary Take-Home', "Wife's Contribution", 'Side / Grade 7 ID Work', 'Receivables Collected', 'Other Personal Income'],
-          expense: ['Food & Groceries', 'Rent / Housing', 'ZESCO / Water / Transport', 'Debt Repayment', 'Family / Mum Support', 'Personal / Misc']
+          expense: ['Food & Groceries', 'Rent / Housing', 'ZESCO / Water / Transport', 'Debt Repayment', 'Family / Mum Support', 'Personal / Appliance']
         },
         Booxclash: {
-          income: ['School Subscriptions', 'Setup / Onboarding Fees', 'Grants / Credits', 'Other SaaS Revenue'],
+          income: ['School Subscriptions', 'Onboarding Fees', 'Grants / Credits', 'Other SaaS Revenue'],
           expense: ['Cloud / Server / API', 'Marketing & School Demos', 'Software Tools', 'Dev / Contractor']
         },
         'Tasheta Stationery': {
-          income: ['Retail Stationery Sales', 'Printing / Binding / IDs', 'Bulk School Orders', 'Other Shop Sales'],
-          expense: ['Inventory / Stock Restock', 'Paper / Toner / Consumables', 'Shop Transport / Packaging', 'Shop Utilities / Rent']
+          income: ['Bulk School Orders', 'Retail Stationery Sales', 'Printing / Binding / IDs', 'Other Shop Sales'],
+          expense: ['Inventory / Stock Restock', 'Paper / Toner / Consumables', 'Shop Transport', 'Shop Utilities']
         }
       };
 
-      const TODAY_STR = new Date().toISOString().slice(0, 10);
-
+      // Starts empty: enter your real figures in the app.
       const DEFAULT_STATE = {
         fxRate: 22.72,
         currency: 'ZMW',
         transactions: [],
         assets: [],
         liabilities: [],
-        blockers: [],
-        simulator: { schools: 0, feeUsd: 0, tsRev: 0, tsMargin: 0, reinvest: 0 }
+        sim: {
+          itemName: '',
+          wallet: 'Personal',
+          freq: 'once',
+          amount: 0,
+          food: 0,
+          rent: 0,
+          utils: 0,
+          nguzu: 0,
+          side: 0,
+          schools: 0,
+          tashetaReinvest: 0
+        },
+        lockedPlan: null,
+        wishlist: [],
+        blockers: []
       };
 
       let state = loadState();
@@ -809,1010 +841,761 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-          const parsed = JSON.parse(raw);
-          return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+          return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
         } catch (e) {
           return JSON.parse(JSON.stringify(DEFAULT_STATE));
         }
       }
 
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          showToast('Storage warning — export a JSON backup.', 'rose');
-        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
 
-      function fmt(zmw, forceCurr = null) {
-        const curr = forceCurr || state.currency;
+      function fmt(zmw) {
         const rate = Number(state.fxRate) || 22.72;
-        if (curr === 'USD') {
+        if (state.currency === 'USD') {
           const val = zmw / rate;
-          const sign = val < 0 ? '-' : '';
-          return `${sign}$${Math.abs(val).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+          return `${val < 0 ? '-' : ''}$${Math.abs(val).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
         }
-        const sign = zmw < 0 ? '-' : '';
-        return `${sign}K${Math.abs(Math.round(zmw)).toLocaleString('en-US')}`;
+        return `${zmw < 0 ? '-' : ''}K${Math.abs(Math.round(zmw)).toLocaleString('en-US')}`;
       }
 
       function fmtSigned(zmw) {
-        const prefix = zmw > 0 ? '+' : '';
-        return `${prefix}${fmt(zmw)}`;
+        return `${zmw > 0 ? '+' : ''}${fmt(zmw)}`;
       }
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      function showToast(msg, tone = 'emerald') {
-        const box = document.getElementById('toast-container');
+      function toast(msg) {
+        const stack = document.getElementById('toast-stack');
         const el = document.createElement('div');
-        const cls = tone === 'rose'
-          ? 'border-rose-500/40 text-rose-200'
-          : 'border-emerald-500/40 text-emerald-200';
-        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-900/95 border ${cls} shadow-xl text-xs font-semibold transition-opacity`;
+        el.className = 'toast';
         el.textContent = msg;
-        box.appendChild(el);
-        setTimeout(() => {
-          el.style.opacity = '0';
-          setTimeout(() => el.remove(), 300);
-        }, 2600);
+        stack.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
       }
 
-      // Compute P&L for each of the 3 Ledgers + Consolidated Balance Sheet
-      function computeMetrics() {
-        const ledgers = {
+      function computeLedgers() {
+        const map = {
           Personal: { income: 0, expense: 0, net: 0 },
           Booxclash: { income: 0, expense: 0, net: 0 },
           'Tasheta Stationery': { income: 0, expense: 0, net: 0 }
         };
-
-        state.transactions.forEach(tx => {
-          const l = ledgers[tx.ledger];
-          if (!l) return;
-          const amt = Number(tx.amountZmw) || 0;
-          if (tx.type === 'income') l.income += amt;
-          else l.expense += amt;
+        state.transactions.forEach(t => {
+          if (!map[t.ledger]) return;
+          const v = Number(t.amountZmw) || 0;
+          if (t.type === 'income') map[t.ledger].income += v;
+          else map[t.ledger].expense += v;
         });
+        Object.keys(map).forEach(k => { map[k].net = map[k].income - map[k].expense; });
 
-        Object.keys(ledgers).forEach(k => {
-          ledgers[k].net = ledgers[k].income - ledgers[k].expense;
-        });
-
-        // Live Cash Wallets from each ledger (floored at 0 for asset valuation, plus tracked explicitly)
-        const personalWallet = Math.max(0, ledgers.Personal.net);
-        const booxclashWallet = Math.max(0, ledgers.Booxclash.net);
-        const tashetaWallet = Math.max(0, ledgers['Tasheta Stationery'].net);
-
-        const fixedAssetsTotal = state.assets.reduce((s, a) => s + (Number(a.value) || 0), 0);
-        const totalAssets = fixedAssetsTotal + personalWallet + booxclashWallet + tashetaWallet;
-
+        const fixedAssets = state.assets.reduce((s, a) => s + (Number(a.value) || 0), 0);
+        const walletAssets = Math.max(0, map.Personal.net) + Math.max(0, map.Booxclash.net) + Math.max(0, map['Tasheta Stationery'].net);
+        const totalAssets = fixedAssets + walletAssets;
         const totalLiabilities = state.liabilities.reduce((s, l) => s + (Number(l.balance) || 0), 0);
-        const shortTermDebt = state.liabilities
-          .filter(l => l.tier !== 'Bank / Payroll')
-          .reduce((s, l) => s + (Number(l.balance) || 0), 0);
-
-        const netWorth = totalAssets - totalLiabilities;
+        const shortDebt = state.liabilities.filter(l => l.tier !== 'Bank / Payroll').reduce((s, l) => s + (Number(l.balance) || 0), 0);
+        // The Nguzu loan is whichever recorded liability has "nguzu" in its name.
+        const nguzuItem = state.liabilities.find(l => /nguzu/i.test(l.name)) || { balance: 0, monthly: 0 };
 
         return {
-          ledgers,
-          personalWallet,
-          booxclashWallet,
-          tashetaWallet,
-          fixedAssetsTotal,
+          map,
           totalAssets,
           totalLiabilities,
-          shortTermDebt,
-          netWorth
+          netWorth: totalAssets - totalLiabilities,
+          shortDebt,
+          nguzuBalance: Number(nguzuItem.balance) || 0,
+          nguzuMonthly: Number(nguzuItem.monthly) || 0
         };
       }
 
-      // Populate Dynamic Category Select in Quick Entry Form
-      function updateCategoryDropdown() {
-        const ledger = document.getElementById('tx-ledger').value;
-        const type = document.getElementById('tx-type').value;
-        const sel = document.getElementById('tx-category');
-        const list = (CATEGORIES[ledger] && CATEGORIES[ledger][type]) || [];
-        sel.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      // =====================================================================
+      // REAL-TIME DOMINO IMPACT & DECISION ENGINE
+      // =====================================================================
+      function renderSimulator() {
+        const m = computeLedgers();
+        const s = state.sim;
+        const rate = Number(state.fxRate) || 22.72;
+        const nguzuBalance = m.nguzuBalance;
 
-        // Update Submit Button Label & Color
-        const btn = document.getElementById('tx-submit-btn');
-        const isEditing = Boolean(document.getElementById('tx-edit-id').value);
-        const actionWord = isEditing ? 'Update' : 'Save';
-        const typeWord = type === 'income' ? 'Income' : 'Expense';
-        btn.textContent = `${actionWord} ${typeWord} to ${ledger}`;
-        btn.className = type === 'income'
-          ? 'flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs tracking-wide transition shadow-lg'
-          : 'flex-1 py-3 px-4 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-extrabold text-xs tracking-wide transition shadow-lg';
-      }
+        // Sync inputs
+        document.getElementById('sim-item-name').value = s.itemName;
+        document.getElementById('sim-wallet').value = s.wallet;
+        document.getElementById('sim-freq').value = s.freq;
+        document.getElementById('sim-amt-num').value = s.amount;
+        document.getElementById('sim-amt-range').value = s.amount;
 
-      function renderAll() {
-        const m = computeMetrics();
+        document.getElementById('sld-food').value = s.food;
+        document.getElementById('lbl-food').textContent = fmt(s.food);
 
-        // Currency Buttons & FX Rate
-        document.getElementById('curr-zmw').className = state.currency === 'ZMW'
-          ? 'curr-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition'
-          : 'curr-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
-        document.getElementById('curr-usd').className = state.currency === 'USD'
-          ? 'curr-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition'
-          : 'curr-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+        document.getElementById('sld-rent').value = s.rent;
+        document.getElementById('lbl-rent').textContent = fmt(s.rent);
 
-        document.getElementById('sidebar-fx').textContent = Number(state.fxRate).toFixed(2);
-        document.getElementById('fx-input').value = state.fxRate;
-        document.getElementById('nav-tx-count').textContent = state.transactions.length;
+        document.getElementById('sld-utils').value = s.utils;
+        document.getElementById('lbl-utils').textContent = fmt(s.utils);
 
-        // Sidebar Live Account Wallets
-        document.getElementById('side-bal-personal').textContent = fmtSigned(m.ledgers.Personal.net);
-        document.getElementById('side-bal-booxclash').textContent = fmtSigned(m.ledgers.Booxclash.net);
-        document.getElementById('side-bal-tasheta').textContent = fmtSigned(m.ledgers['Tasheta Stationery'].net);
+        document.getElementById('sld-nguzu').value = s.nguzu;
+        document.getElementById('lbl-nguzu').textContent = fmt(s.nguzu);
 
-        // Top 5 KPI Cards
-        const nwEl = document.getElementById('kpi-networth');
-        nwEl.textContent = fmt(m.netWorth);
-        nwEl.className = `text-xl sm:text-2xl font-extrabold font-mono mt-1 ${m.netWorth >= 0 ? 'text-emerald-400' : 'text-white'}`;
-        document.getElementById('kpi-networth-sub').textContent = `Assets ${fmt(m.totalAssets)} − Debt ${fmt(m.totalLiabilities)}`;
+        document.getElementById('sld-side').value = s.side;
+        document.getElementById('lbl-side').textContent = fmt(s.side);
 
-        document.getElementById('kpi-personal-net').textContent = fmtSigned(m.ledgers.Personal.net);
-        document.getElementById('kpi-personal-sub').textContent = `In: ${fmt(m.ledgers.Personal.income)} • Out: ${fmt(m.ledgers.Personal.expense)}`;
+        document.getElementById('sld-schools').value = s.schools;
+        document.getElementById('lbl-schools').textContent = `${s.schools} Schools (${fmt(s.schools * 45 * rate)}/mo)`;
 
-        document.getElementById('kpi-booxclash-net').textContent = fmtSigned(m.ledgers.Booxclash.net);
-        document.getElementById('kpi-booxclash-sub').textContent = `In: ${fmt(m.ledgers.Booxclash.income)} • Out: ${fmt(m.ledgers.Booxclash.expense)}`;
+        document.getElementById('sld-tasheta').value = s.tashetaReinvest;
+        document.getElementById('lbl-tasheta').textContent = fmt(s.tashetaReinvest);
 
-        document.getElementById('kpi-tasheta-net').textContent = fmtSigned(m.ledgers['Tasheta Stationery'].net);
-        document.getElementById('kpi-tasheta-sub').textContent = `In: ${fmt(m.ledgers['Tasheta Stationery'].income)} • Out: ${fmt(m.ledgers['Tasheta Stationery'].expense)}`;
+        // Current balance of chosen wallet
+        const walletBefore = m.map[s.wallet] ? m.map[s.wallet].net : 0;
+        const walletAfter = walletBefore - s.amount;
 
-        document.getElementById('kpi-short-debt').textContent = fmt(m.shortTermDebt);
+        // Projected monthly cash flow from the slider values
+        const bxMonthlyNet = Math.round((s.schools * 45 * rate) * 0.85);
+        const tsMonthlyNet = Math.round(s.tashetaReinvest);
+        const personalMonthlyIn = s.side + (s.schools > 2 ? Math.round(bxMonthlyNet * 0.25) : 0);
+        const personalMonthlyOut = s.food + s.rent + s.utils + s.nguzu + (s.wallet === 'Personal' && s.freq === 'monthly' ? s.amount : 0);
+        const monthlySurplus = personalMonthlyIn - personalMonthlyOut;
 
-        // 3-Account P&L Scorecard Cards
-        renderScorecard(m);
-        renderHubBarChart(m);
-        renderRecentTransactions();
-        renderFullLedger();
-        renderBalanceSheet(m);
-        renderGrowthTab(m);
-      }
+        // Nguzu payoff months, compared with the installment recorded on the liability
+        const nguzuMonths = nguzuBalance <= 0 ? 0 : (s.nguzu > 0 ? Math.ceil(nguzuBalance / s.nguzu) : 99);
+        const baselineNguzuMonths = nguzuBalance <= 0 || m.nguzuMonthly <= 0 ? nguzuMonths : Math.ceil(nguzuBalance / m.nguzuMonthly);
+        const nguzuDelay = nguzuMonths === 99 ? 99 : Math.max(0, nguzuMonths - baselineNguzuMonths);
+        const nguzuStalled = nguzuBalance > 0 && s.nguzu === 0;
 
-      function renderScorecard(m) {
-        const p = m.ledgers.Personal;
-        const pMargin = p.income > 0 ? Math.round((p.net / p.income) * 100) : 0;
-        document.getElementById('card-per-in').textContent = fmt(p.income);
-        document.getElementById('card-per-out').textContent = fmt(p.expense);
-        document.getElementById('card-per-net').textContent = fmtSigned(p.net);
-        document.getElementById('card-per-margin').textContent = `${pMargin}% saved`;
+        // 2027 compounded opportunity cost if money is pulled from the ventures
+        const oppCost2027 = s.wallet === 'Tasheta Stationery'
+          ? Math.round(s.amount * 2.4)
+          : (s.wallet === 'Booxclash' ? Math.round(s.amount * 3.2) : Math.round(s.amount * 0.35));
 
-        const b = m.ledgers.Booxclash;
-        const bMargin = b.income > 0 ? Math.round((b.net / b.income) * 100) : 0;
-        document.getElementById('card-bx-in').textContent = fmt(b.income);
-        document.getElementById('card-bx-out').textContent = fmt(b.expense);
-        document.getElementById('card-bx-net').textContent = fmtSigned(b.net);
-        document.getElementById('card-bx-margin').textContent = `${bMargin}% margin`;
+        // Safe cash-buy date
+        const postDebtMonthlyCapacity = Math.max(1, s.side + Math.round((bxMonthlyNet + tsMonthlyNet) * 0.3) - (s.food + s.rent + s.utils));
+        const monthsToSave = s.amount <= 0 ? 0 : (walletAfter >= 600 && s.wallet === 'Personal' && !nguzuStalled ? 0 : Math.ceil(s.amount / postDebtMonthlyCapacity) + (nguzuBalance > 0 ? 1 : 0));
+        const safeBuyLabel = monthsToSave === 0 ? 'Safe Now' : `In ~${monthsToSave} Mo${monthsToSave > 1 ? 's' : ''}`;
 
-        const t = m.ledgers['Tasheta Stationery'];
-        const tMargin = t.income > 0 ? Math.round((t.net / t.income) * 100) : 0;
-        document.getElementById('card-ts-in').textContent = fmt(t.income);
-        document.getElementById('card-ts-out').textContent = fmt(t.expense);
-        document.getElementById('card-ts-net').textContent = fmtSigned(t.net);
-        document.getElementById('card-ts-margin').textContent = `${tMargin}% margin`;
-      }
+        // Update Top 5 Simulator KPI Cards
+        const kWallet = document.getElementById('sim-kpi-wallet');
+        kWallet.textContent = fmt(walletAfter);
+        kWallet.className = `mono ${walletAfter < 0 ? 'text-rose' : (walletAfter < 500 ? 'text-amber' : 'text-emerald')}`;
+        document.getElementById('sim-kpi-wallet-sub').textContent = `Was ${fmt(walletBefore)} (${s.wallet})`;
 
-      // Custom Zero-Dependency SVG Grouped Bar Chart
-      function renderHubBarChart(m) {
-        const container = document.getElementById('hub-bar-chart');
-        const groups = [
-          { label: 'Personal', inc: m.ledgers.Personal.income, exp: m.ledgers.Personal.expense },
-          { label: 'Booxclash', inc: m.ledgers.Booxclash.income, exp: m.ledgers.Booxclash.expense },
-          { label: 'Tasheta', inc: m.ledgers['Tasheta Stationery'].income, exp: m.ledgers['Tasheta Stationery'].expense }
+        const kSurplus = document.getElementById('sim-kpi-surplus');
+        kSurplus.textContent = fmtSigned(monthlySurplus);
+        kSurplus.className = `mono ${monthlySurplus < 0 ? 'text-rose' : 'text-emerald'}`;
+        document.getElementById('sim-kpi-surplus-sub').textContent = `Outflow: ${fmt(personalMonthlyOut)}/mo`;
+
+        document.getElementById('sim-kpi-nguzu').textContent = nguzuBalance <= 0 ? '—' : (nguzuMonths === 99 ? 'Paused!' : `${nguzuMonths} Mo${nguzuMonths > 1 ? 's' : ''}`);
+        document.getElementById('sim-kpi-nguzu-sub').textContent = nguzuBalance <= 0 ? 'No Nguzu loan recorded' : `${fmt(nguzuBalance)} @ ${fmt(s.nguzu)}/mo`;
+
+        document.getElementById('sim-kpi-buydate').textContent = safeBuyLabel;
+        document.getElementById('sim-kpi-buydate-sub').textContent = monthsToSave === 0 ? 'Cushion intact' : 'Zero-debt target';
+
+        document.getElementById('sim-kpi-oppcost').textContent = fmt(oppCost2027);
+        document.getElementById('sim-kpi-oppcost-sub').textContent = s.wallet === 'Personal' ? 'Potential yield foregone' : '2027 venture compounding lost';
+
+        // Determine Verdict Severity
+        const banner = document.getElementById('verdict-banner');
+        const vBadge = document.getElementById('verdict-badge');
+        const vHead = document.getElementById('verdict-headline');
+        const vAdv = document.getElementById('verdict-advice');
+        document.getElementById('verdict-wallet-tag').textContent = `Paying Wallet: ${s.wallet}`;
+
+        const itemLabel = s.itemName.trim() || 'This Purchase';
+        if (s.amount === 0) {
+          banner.className = 'verdict-banner verdict-safe';
+          vBadge.textContent = 'BASELINE MODE — NO EXTRA SPEND';
+          vHead.textContent = 'Enter a purchase amount to see its impact.';
+          vAdv.textContent = `Monthly essentials are set at ${fmt(s.food + s.rent + s.utils)} and the Nguzu installment at ${fmt(s.nguzu)}/mo.`;
+        } else if (walletAfter < 0 || nguzuStalled) {
+          banner.className = 'verdict-banner verdict-danger';
+          vBadge.textContent = 'DANGER — DO NOT PROCEED RIGHT NOW';
+          vHead.textContent = walletAfter < 0
+            ? `${itemLabel} (${fmt(s.amount)}) creates a ${fmt(Math.abs(walletAfter))} cash deficit.`
+            : `${itemLabel} (${fmt(s.amount)}) while the Nguzu installment is K0 freezes your loan.`;
+          vAdv.textContent = walletAfter < 0
+            ? `Your ${s.wallet} wallet only holds ${fmt(walletBefore)}. Buying ${itemLabel} now leaves you ${fmt(walletAfter)} short, which pushes you back toward mobile loan apps or cuts into food and loan payments.`
+            : `Set a Nguzu installment above K0 before committing to new spending.`;
+        } else if (walletAfter < 600 || nguzuDelay > 0 || monthlySurplus < 0) {
+          banner.className = 'verdict-banner verdict-caution';
+          vBadge.textContent = 'CAUTION — DELAYS GOALS & THINS SAFETY BUFFER';
+          vHead.textContent = `Affordable on paper, but leaves only ${fmt(walletAfter)} buffer in ${s.wallet}.`;
+          vAdv.textContent = `Proceeding with ${itemLabel} (${fmt(s.amount)}) shrinks your safety cushion below K600${nguzuDelay > 0 ? ` and delays clearing the Nguzu loan by ${nguzuDelay} month(s)` : ''}. Waiting until ${safeBuyLabel.toLowerCase()} lets you buy in cash without stress.`;
+        } else {
+          banner.className = 'verdict-banner verdict-safe';
+          vBadge.textContent = 'SAFE TO PROCEED — CUSHION & GOALS INTACT';
+          vHead.textContent = `You can fund ${itemLabel} (${fmt(s.amount)}) and still keep ${fmt(walletAfter)} in ${s.wallet}.`;
+          vAdv.textContent = `Your core household bills (${fmt(s.food + s.rent + s.utils)}/mo) and Nguzu installment (${fmt(s.nguzu)}/mo) remain covered without touching your other wallets.`;
+        }
+
+        // Render 5-Point Domino Cascade Cards
+        const dominos = [
+          {
+            tone: walletAfter < 0 ? 'danger' : (walletAfter < 600 ? 'warn' : 'safe'),
+            title: `1. ${s.wallet} Wallet Balance Impact`,
+            body: `Drops from <strong>${fmt(walletBefore)}</strong> to <strong>${fmt(walletAfter)}</strong> (${s.freq === 'monthly' ? 'every month' : 'one-time'}). ${walletAfter < 500 ? 'Warning: leaves almost no buffer for ZESCO, medical, or family emergencies.' : 'Maintains a healthy liquid buffer.'}`
+          },
+          {
+            tone: nguzuDelay > 0 || nguzuStalled ? 'danger' : 'safe',
+            title: '2. Debt-Free Date & Nguzu Loan Impact',
+            body: nguzuBalance <= 0
+              ? 'No Nguzu loan is recorded. Add it under Liabilities (with "Nguzu" in the name) to track its payoff.'
+              : (s.nguzu === 0
+                ? `Setting the Nguzu installment to <strong>K0</strong> freezes your ${fmt(nguzuBalance)} debt and risks late or rollover penalties.`
+                : `At <strong>${fmt(s.nguzu)}/mo</strong>, Nguzu clears in <strong>${nguzuMonths} month(s)</strong>${nguzuDelay > 0 ? ` (delayed by +${nguzuDelay} month compared with the recorded installment)` : ' (on schedule)'}.`)
+          },
+          {
+            tone: monthlySurplus < 0 ? 'danger' : 'safe',
+            title: '3. Household Essentials & Re-Borrowing Risk',
+            body: `Core monthly obligations total <strong>${fmt(s.food + s.rent + s.utils)}</strong> (Food ${fmt(s.food)} + Rent ${fmt(s.rent)} + Utilities/Transport ${fmt(s.utils)}). ${monthlySurplus < 0 ? `Monthly cash flow runs a <strong>${fmt(monthlySurplus)}</strong> shortfall, so there is a high risk of borrowing mid-month.` : 'Essentials are covered.'}`
+          },
+          {
+            tone: s.wallet !== 'Personal' && s.amount > 0 ? 'warn' : 'safe',
+            title: '4. Booxclash & Tasheta Stationery 2027 Growth Impact',
+            body: s.wallet === 'Tasheta Stationery'
+              ? `Using <strong>${fmt(s.amount)}</strong> from Tasheta reduces stock turnover; if reinvested into fast-moving school stock instead, that cash compounds to ~<strong>${fmt(oppCost2027)}</strong> by late 2027.`
+              : (s.wallet === 'Booxclash'
+                ? `Using <strong>${fmt(s.amount)}</strong> from Booxclash is only smart if it directly onboards new paying schools beyond your current ${s.schools}.`
+                : `Keeps Booxclash (${fmt(m.map.Booxclash.net)}) and Tasheta (${fmt(m.map['Tasheta Stationery'].net)}) working capital untouched.`)
+          },
+          {
+            tone: monthsToSave > 0 ? 'warn' : 'safe',
+            title: '5. Smart Timing & Safe-Buy Recommendation',
+            body: monthsToSave === 0
+              ? `Your numbers support buying <strong>${esc(itemLabel)}</strong> now without jeopardizing debt payoff.`
+              : `<strong>Best Move:</strong> Save <strong>${esc(itemLabel)}</strong> to your Safe-Buy Queue below and purchase <strong>${safeBuyLabel.toLowerCase()}</strong> once your surplus reaches ${fmt(s.amount)}.`
+          }
         ];
-        const maxVal = Math.max(1000, ...groups.flatMap(g => [g.inc, g.exp]));
-        const width = 560;
-        const height = 185;
-        const chartTop = 18;
-        const chartBottom = 152;
-        const chartH = chartBottom - chartTop;
 
-        let svg = `<svg viewBox="0 0 ${width} ${height}" class="w-full h-auto overflow-visible">`;
-        // Grid lines
-        [0, 0.5, 1].forEach(ratio => {
-          const y = chartBottom - ratio * chartH;
-          svg += `<line x1="45" y1="${y}" x2="${width - 15}" y2="${y}" stroke="#1e293b" stroke-dasharray="4 4" stroke-width="1"/>`;
-          svg += `<text x="40" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="10" font-family="JetBrains Mono">${fmt(maxVal * ratio)}</text>`;
-        });
+        document.getElementById('domino-list').innerHTML = dominos.map(d => `
+          <div class="domino-card ${d.tone === 'danger' ? 'danger' : (d.tone === 'warn' ? 'warn' : '')}">
+            <div style="font-size:12px;font-weight:800;color:#fff;">${d.title}</div>
+            <div style="font-size:12px;color:var(--text-muted);">${d.body}</div>
+          </div>
+        `).join('');
 
-        groups.forEach((g, idx) => {
-          const centerX = 135 + idx * 165;
-          const incH = Math.max(3, (g.inc / maxVal) * chartH);
-          const expH = Math.max(3, (g.exp / maxVal) * chartH);
-
-          // Income Bar
-          svg += `<rect x="${centerX - 36}" y="${chartBottom - incH}" width="32" height="${incH}" rx="6" fill="#10b981"/>`;
-          svg += `<text x="${centerX - 20}" y="${chartBottom - incH - 5}" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="JetBrains Mono">${fmt(g.inc)}</text>`;
-
-          // Expense Bar
-          svg += `<rect x="${centerX + 4}" y="${chartBottom - expH}" width="32" height="${expH}" rx="6" fill="#f43f5e"/>`;
-          svg += `<text x="${centerX + 20}" y="${chartBottom - expH - 5}" text-anchor="middle" fill="#fda4af" font-size="9.5" font-family="JetBrains Mono">${fmt(g.exp)}</text>`;
-
-          // Group Label
-          svg += `<text x="${centerX}" y="${height - 10}" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="700" font-family="Inter">${g.label}</text>`;
-        });
-
-        svg += `</svg>`;
-        container.innerHTML = svg;
+        renderLockedComparison(m);
+        renderWishlist(m, postDebtMonthlyCapacity);
       }
 
-      function ledgerBadgeHtml(ledger) {
-        if (ledger === 'Booxclash') {
-          return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Booxclash</span>`;
-        }
-        if (ledger === 'Tasheta Stationery') {
-          return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Tasheta</span>`;
-        }
-        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Personal</span>`;
-      }
+      function renderLockedComparison(m) {
+        const lockPill = document.getElementById('lock-status-pill');
+        const navBadge = document.getElementById('nav-lock-badge');
+        const tsEl = document.getElementById('locked-timestamp');
+        const unlockBtn = document.getElementById('btn-unlock-plan');
+        const box = document.getElementById('locked-comparison-box');
 
-      function renderRecentTransactions() {
-        const tbody = document.getElementById('recent-tx-tbody');
-        const sorted = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7);
-        if (sorted.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500">No entries recorded yet. Use the form above to add your first income or expense.</td></tr>`;
+        if (!state.lockedPlan) {
+          lockPill.textContent = 'UNLOCKED';
+          lockPill.className = 'pill pill-tasheta';
+          navBadge.textContent = 'LIVE';
+          tsEl.textContent = 'No projection locked yet — adjust your sliders and click "Lock In This Projection" to freeze your targets.';
+          unlockBtn.classList.add('hidden');
+          box.innerHTML = `<div style="padding:12px;background:var(--bg-input);border:1px dashed var(--border-strong);border-radius:10px;font-size:12px;color:var(--text-muted);">Once locked, this panel compares your <strong>Locked Monthly Caps</strong> against actual expenses recorded in your ledgers and alerts you if any category drifts over budget.</div>`;
           return;
         }
-        tbody.innerHTML = sorted.map(tx => {
-          const isInc = tx.type === 'income';
+
+        const lp = state.lockedPlan;
+        lockPill.textContent = 'LOCKED IN';
+        lockPill.className = 'pill pill-personal';
+        navBadge.textContent = 'LOCKED';
+        tsEl.textContent = `Locked on ${lp.lockedAt} • Target Commitment: ${lp.itemName || 'None'} (${fmt(lp.amount)} from ${lp.wallet})`;
+        unlockBtn.classList.remove('hidden');
+
+        // Calculate actual recorded expenses by category from Personal ledger
+        const actualByCat = {};
+        state.transactions.filter(t => t.ledger === 'Personal' && t.type === 'expense').forEach(t => {
+          actualByCat[t.category] = (actualByCat[t.category] || 0) + (Number(t.amountZmw) || 0);
+        });
+
+        const rows = [
+          { label: 'Food & Groceries Cap', locked: lp.food, actual: actualByCat['Food & Groceries'] || 0 },
+          { label: 'Rent & Housing Cap', locked: lp.rent, actual: actualByCat['Rent / Housing'] || 0 },
+          { label: 'Utilities & Transport Cap', locked: lp.utils, actual: actualByCat['ZESCO / Water / Transport'] || 0 },
+          { label: 'Nguzu Loan Installment Target', locked: lp.nguzu, actual: actualByCat['Debt Repayment'] || 0 }
+        ];
+
+        box.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Locked Budget Rule</th><th style="text-align:right;">Locked Target</th><th style="text-align:right;">Actual Ledger</th><th style="text-align:right;">Status</th></tr></thead>
+              <tbody>
+                ${rows.map(r => {
+                  const diff = r.locked - r.actual;
+                  const over = r.actual > r.locked && r.label !== 'Nguzu Loan Installment Target';
+                  return `
+                    <tr>
+                      <td style="font-weight:600;">${r.label}</td>
+                      <td class="mono" style="text-align:right;">${fmt(r.locked)}</td>
+                      <td class="mono" style="text-align:right;">${fmt(r.actual)}</td>
+                      <td style="text-align:right;">
+                        <span class="pill ${over ? 'pill-tasheta' : 'pill-personal'}">${over ? `Over by ${fmt(Math.abs(diff))}` : 'On Track'}</span>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderWishlist(m, monthlyCapacity) {
+        const box = document.getElementById('wishlist-container');
+        if (!state.wishlist || state.wishlist.length === 0) {
+          box.innerHTML = `<div class="text-muted" style="font-size:12px;">No saved items yet. Click "+ Save to Safe-Buy Queue" to track a goal purchase.</div>`;
+          return;
+        }
+        box.innerHTML = state.wishlist.map(w => {
+          const walletCash = Math.max(0, (m.map[w.wallet] ? m.map[w.wallet].net : 0) - 500);
+          const pct = Math.min(100, Math.round((walletCash / Math.max(1, w.amount)) * 100));
+          const ready = pct >= 100;
           return `
-            <tr class="hover:bg-slate-900/50 transition">
-              <td class="py-2.5 pr-2 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(tx.date)}</td>
-              <td class="py-2.5 px-2 whitespace-nowrap">${ledgerBadgeHtml(tx.ledger)}</td>
-              <td class="py-2.5 px-2 text-slate-300">${escapeHtml(tx.category)}</td>
-              <td class="py-2.5 px-2 text-slate-200 font-medium">${escapeHtml(tx.desc)}</td>
-              <td class="py-2.5 pl-2 text-right font-mono font-bold whitespace-nowrap ${isInc ? 'text-emerald-400' : 'text-rose-400'}">
-                ${isInc ? '+' : '-'}${fmt(tx.amountZmw)}
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      // Render Dedicated Ledgers Tab (Tab 2)
-      function getFilteredTransactions() {
-        const typeFilter = document.getElementById('filter-type').value;
-        const monthFilter = document.getElementById('filter-month').value;
-        const query = document.getElementById('filter-search').value.trim().toLowerCase();
-
-        return state.transactions
-          .filter(tx => {
-            if (activeLedgerFilter !== 'ALL' && tx.ledger !== activeLedgerFilter) return false;
-            if (typeFilter !== 'ALL' && tx.type !== typeFilter) return false;
-            if (monthFilter && !tx.date.startsWith(monthFilter)) return false;
-            if (query) {
-              const hay = `${tx.desc} ${tx.category} ${tx.ledger}`.toLowerCase();
-              if (!hay.includes(query)) return false;
-            }
-            return true;
-          })
-          .sort((a, b) => b.date.localeCompare(a.date));
-      }
-
-      function renderFullLedger() {
-        // Update Active Filter Tab Styling
-        document.querySelectorAll('.ledger-tab-btn').forEach(btn => {
-          const isMatch = btn.getAttribute('data-filter-ledger') === activeLedgerFilter;
-          btn.className = isMatch
-            ? 'ledger-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition'
-            : 'ledger-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-600 transition';
-        });
-
-        const rows = getFilteredTransactions();
-        let inc = 0;
-        let exp = 0;
-        const catTotals = {};
-
-        rows.forEach(tx => {
-          const amt = Number(tx.amountZmw) || 0;
-          if (tx.type === 'income') inc += amt;
-          else exp += amt;
-
-          const key = `${tx.type}|${tx.category}`;
-          catTotals[key] = (catTotals[key] || 0) + amt;
-        });
-
-        document.getElementById('flt-income').textContent = fmt(inc);
-        document.getElementById('flt-expense').textContent = fmt(exp);
-        const netEl = document.getElementById('flt-net');
-        netEl.textContent = fmtSigned(inc - exp);
-        netEl.className = `text-lg sm:text-xl font-extrabold font-mono mt-0.5 ${(inc - exp) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-        document.getElementById('flt-count').textContent = rows.length;
-
-        // Category Breakdown Bars
-        const catListEl = document.getElementById('category-breakdown-list');
-        const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-        if (sortedCats.length === 0) {
-          catListEl.innerHTML = `<p class="text-slate-500">No entries match this filter.</p>`;
-        } else {
-          const topAmt = sortedCats[0][1] || 1;
-          catListEl.innerHTML = sortedCats.map(([key, total]) => {
-            const [type, catName] = key.split('|');
-            const pct = Math.min(100, Math.round((total / topAmt) * 100));
-            const isInc = type === 'income';
-            return `
-              <div class="space-y-1">
-                <div class="flex justify-between items-center">
-                  <span class="text-slate-300 font-medium truncate pr-2">${escapeHtml(catName)}</span>
-                  <span class="font-mono font-bold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${fmt(total)}</span>
+            <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <strong style="font-size:13px;">${esc(w.name)}</strong>
+                  <span class="pill ${w.wallet === 'Booxclash' ? 'pill-booxclash' : (w.wallet === 'Tasheta Stationery' ? 'pill-tasheta' : 'pill-personal')}" style="margin-left:6px;">${esc(w.wallet)}</span>
+                  <div class="text-muted" style="font-size:11px;">${esc(w.note || '')}</div>
                 </div>
-                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                  <div class="h-full rounded-full ${isInc ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${pct}%"></div>
+                <div style="text-align:right;">
+                  <div class="mono" style="font-weight:800;font-size:13px;">${fmt(w.amount)}</div>
+                  <div class="mono ${ready ? 'text-emerald' : 'text-amber'}" style="font-size:10px;">${ready ? '100% Funded!' : `${pct}% Ready`}</div>
                 </div>
               </div>
-            `;
-          }).join('');
-        }
-
-        // Full Transactions Table
-        const tbody = document.getElementById('full-ledger-tbody');
-        if (rows.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">No transactions found for the current filters.</td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = rows.map(tx => {
-          const isInc = tx.type === 'income';
-          return `
-            <tr class="hover:bg-slate-900/50 transition">
-              <td class="py-3 pr-2 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(tx.date)}</td>
-              <td class="py-3 px-2 whitespace-nowrap">${ledgerBadgeHtml(tx.ledger)}</td>
-              <td class="py-3 px-2 text-slate-300">${escapeHtml(tx.category)}</td>
-              <td class="py-3 px-2 text-slate-200 font-medium">${escapeHtml(tx.desc)}</td>
-              <td class="py-3 px-2 text-right font-mono font-bold whitespace-nowrap ${isInc ? 'text-emerald-400' : 'text-rose-400'}">
-                ${isInc ? '+' : '-'}${fmt(tx.amountZmw)}
-              </td>
-              <td class="py-3 pl-2 text-right whitespace-nowrap space-x-1">
-                <button data-edit-tx="${tx.id}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 text-[11px] font-semibold transition">Edit</button>
-                <button data-del-tx="${tx.id}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-[11px] font-semibold transition">Del</button>
-              </td>
-            </tr>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div style="display:flex;justify-content:flex-end;gap:6px;">
+                <button class="btn btn-sm btn-emerald wish-buy-btn" data-id="${w.id}">Record Purchase in Ledger</button>
+                <button class="btn btn-sm btn-rose wish-del-btn" data-id="${w.id}">Remove</button>
+              </div>
+            </div>
           `;
         }).join('');
 
-        // Wire Edit & Delete Row Buttons
-        tbody.querySelectorAll('[data-edit-tx]').forEach(btn => {
-          btn.addEventListener('click', () => startEditTransaction(btn.getAttribute('data-edit-tx')));
-        });
-        tbody.querySelectorAll('[data-del-tx]').forEach(btn => {
+        box.querySelectorAll('.wish-buy-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-del-tx');
-            state.transactions = state.transactions.filter(t => t.id !== id);
+            const item = state.wishlist.find(x => x.id === btn.getAttribute('data-id'));
+            if (!item) return;
+            state.transactions.push({
+              id: 'tx_' + Date.now(),
+              date: TODAY,
+              ledger: item.wallet,
+              type: 'expense',
+              category: item.wallet === 'Personal' ? 'Personal / Appliance' : (item.wallet === 'Tasheta Stationery' ? 'Inventory / Stock Restock' : 'Marketing & School Demos'),
+              desc: `Safe-Buy Completed: ${item.name}`,
+              amountZmw: item.amount
+            });
+            state.wishlist = state.wishlist.filter(x => x.id !== item.id);
             saveState();
             renderAll();
-            showToast('Transaction deleted', 'rose');
+            toast(`Logged ${item.name} (${fmt(item.amount)}) to ${item.wallet}!`);
+          });
+        });
+
+        box.querySelectorAll('.wish-del-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.wishlist = state.wishlist.filter(x => x.id !== btn.getAttribute('data-id'));
+            saveState();
+            renderSimulator();
           });
         });
       }
 
-      // Render Balance Sheet (Tab 3)
-      function renderBalanceSheet(m) {
-        document.getElementById('bs-total-assets').textContent = fmt(m.totalAssets);
-        document.getElementById('bs-total-liabilities').textContent = fmt(m.totalLiabilities);
-        const nwEl = document.getElementById('bs-net-worth');
-        nwEl.textContent = fmt(m.netWorth);
-        nwEl.className = `text-xl sm:text-2xl font-extrabold font-mono mt-1 ${m.netWorth >= 0 ? 'text-emerald-400' : 'text-white'}`;
+      // =====================================================================
+      // RENDER HUB, LEDGERS & BALANCE SHEET
+      // =====================================================================
+      function renderAll() {
+        const m = computeLedgers();
 
-        // Live Synced Wallets Rows + Editable Fixed/Receivable Assets
-        const assetsTbody = document.getElementById('assets-tbody');
-        const syncedWallets = [
-          { label: 'Personal Cash Wallet (Synced from Personal Ledger)', cat: 'Live Wallet', val: m.personalWallet, color: 'text-emerald-400' },
-          { label: 'Booxclash Operating Wallet (Synced from Booxclash Ledger)', cat: 'Live Wallet', val: m.booxclashWallet, color: 'text-cyan-400' },
-          { label: 'Tasheta Stationery Cash Wallet (Synced from Tasheta Ledger)', cat: 'Live Wallet', val: m.tashetaWallet, color: 'text-amber-400' }
+        // Currency buttons & sidebar wallets
+        document.getElementById('btn-curr-zmw').className = state.currency === 'ZMW' ? 'btn btn-sm btn-emerald' : 'btn btn-sm';
+        document.getElementById('btn-curr-usd').className = state.currency === 'USD' ? 'btn btn-sm btn-emerald' : 'btn btn-sm';
+        document.getElementById('side-fx-display').textContent = Number(state.fxRate).toFixed(2);
+        document.getElementById('fx-rate-input').value = state.fxRate;
+        document.getElementById('nav-tx-badge').textContent = state.transactions.length;
+
+        document.getElementById('side-wallet-personal').textContent = fmtSigned(m.map.Personal.net);
+        document.getElementById('side-wallet-booxclash').textContent = fmtSigned(m.map.Booxclash.net);
+        document.getElementById('side-wallet-tasheta').textContent = fmtSigned(m.map['Tasheta Stationery'].net);
+
+        // Hub KPIs
+        document.getElementById('hub-networth').textContent = fmt(m.netWorth);
+        document.getElementById('hub-networth-sub').textContent = `Assets ${fmt(m.totalAssets)} − Debt ${fmt(m.totalLiabilities)}`;
+        document.getElementById('hub-per-net').textContent = fmtSigned(m.map.Personal.net);
+        document.getElementById('hub-per-sub').textContent = `In ${fmt(m.map.Personal.income)} • Out ${fmt(m.map.Personal.expense)}`;
+        document.getElementById('hub-bx-net').textContent = fmtSigned(m.map.Booxclash.net);
+        document.getElementById('hub-bx-sub').textContent = `In ${fmt(m.map.Booxclash.income)} • Out ${fmt(m.map.Booxclash.expense)}`;
+        document.getElementById('hub-ts-net').textContent = fmtSigned(m.map['Tasheta Stationery'].net);
+        document.getElementById('hub-ts-sub').textContent = `In ${fmt(m.map['Tasheta Stationery'].income)} • Out ${fmt(m.map['Tasheta Stationery'].expense)}`;
+        document.getElementById('hub-short-debt').textContent = fmt(m.shortDebt);
+
+        renderHubSvgChart(m);
+        renderTransactionsTables();
+        renderBalanceSheet(m);
+        renderSimulator();
+      }
+
+      function renderHubSvgChart(m) {
+        const groups = [
+          { name: 'Personal', inc: m.map.Personal.income, exp: m.map.Personal.expense },
+          { name: 'Booxclash', inc: m.map.Booxclash.income, exp: m.map.Booxclash.expense },
+          { name: 'Tasheta', inc: m.map['Tasheta Stationery'].income, exp: m.map['Tasheta Stationery'].expense }
         ];
+        const maxV = Math.max(1000, ...groups.flatMap(g => [g.inc, g.exp]));
+        const w = 540, h = 175, top = 20, bot = 142, ch = bot - top;
+        let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">`;
+        [0, 0.5, 1].forEach(r => {
+          const y = bot - r * ch;
+          svg += `<line x1="45" y1="${y}" x2="${w - 15}" y2="${y}" stroke="#1e2d4a" stroke-dasharray="4 4"/>`;
+          svg += `<text x="40" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="10" font-family="monospace">${fmt(maxV * r)}</text>`;
+        });
+        groups.forEach((g, i) => {
+          const cx = 130 + i * 160;
+          const ih = Math.max(3, (g.inc / maxV) * ch);
+          const eh = Math.max(3, (g.exp / maxV) * ch);
+          svg += `<rect x="${cx - 34}" y="${bot - ih}" width="30" height="${ih}" rx="5" fill="#10b981"/>`;
+          svg += `<text x="${cx - 19}" y="${bot - ih - 5}" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="monospace">${fmt(g.inc)}</text>`;
+          svg += `<rect x="${cx + 4}" y="${bot - eh}" width="30" height="${eh}" rx="5" fill="#f43f5e"/>`;
+          svg += `<text x="${cx + 19}" y="${bot - eh - 5}" text-anchor="middle" fill="#fda4af" font-size="9.5" font-family="monospace">${fmt(g.exp)}</text>`;
+          svg += `<text x="${cx}" y="${h - 10}" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="700">${g.name}</text>`;
+        });
+        svg += `</svg>`;
+        document.getElementById('hub-svg-chart').innerHTML = svg;
+      }
 
-        let html = syncedWallets.map(w => `
-          <tr class="bg-slate-900/40">
-            <td class="py-2.5 pr-2 font-semibold ${w.color}">${w.label}</td>
-            <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300">${w.cat}</span></td>
-            <td class="py-2.5 px-2 text-right font-mono font-bold text-white">${fmt(w.val)}</td>
-            <td class="py-2.5 pl-2 text-right text-[10px] text-slate-500 font-mono">Auto-Synced</td>
+      function badgeForLedger(l) {
+        if (l === 'Booxclash') return `<span class="pill pill-booxclash">Booxclash</span>`;
+        if (l === 'Tasheta Stationery') return `<span class="pill pill-tasheta">Tasheta</span>`;
+        return `<span class="pill pill-personal">Personal</span>`;
+      }
+
+      function renderTransactionsTables() {
+        const sorted = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('hub-recent-tbody').innerHTML = sorted.slice(0, 6).map(t => `
+          <tr>
+            <td class="mono text-muted">${esc(t.date)}</td>
+            <td>${badgeForLedger(t.ledger)}</td>
+            <td>${esc(t.category)}</td>
+            <td>${esc(t.desc)}</td>
+            <td class="mono ${t.type === 'income' ? 'text-emerald' : 'text-rose'}" style="text-align:right;font-weight:700;">${t.type === 'income' ? '+' : '-'}${fmt(t.amountZmw)}</td>
           </tr>
         `).join('');
 
-        html += state.assets.map(a => {
-          const isRec = a.category === 'Receivable' && Number(a.value) > 0;
-          return `
-            <tr class="hover:bg-slate-900/50 transition">
-              <td class="py-2.5 pr-2 font-medium text-slate-200">${escapeHtml(a.name)}</td>
-              <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">${escapeHtml(a.category)}</span></td>
-              <td class="py-2.5 px-2 text-right">
-                <input data-asset-id="${a.id}" type="number" step="50" min="0" value="${a.value}" class="asset-edit-inp w-24 text-right bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-emerald-300 font-semibold focus:outline-none focus:border-emerald-500" />
-              </td>
-              <td class="py-2.5 pl-2 text-right whitespace-nowrap space-x-1">
-                ${isRec ? `<button data-collect-rec="${a.id}" class="px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] transition" title="Record into Personal Income & zero out receivable">Collect</button>` : ''}
-                <button data-del-asset="${a.id}" class="px-1.5 py-1 rounded-lg text-slate-500 hover:text-rose-400 text-xs">✕</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        assetsTbody.innerHTML = html;
-
-        // Wire Asset Inline Edits, Collect Receivable, & Delete
-        assetsTbody.querySelectorAll('.asset-edit-inp').forEach(inp => {
-          inp.addEventListener('change', (e) => {
-            const item = state.assets.find(x => x.id === e.target.getAttribute('data-asset-id'));
-            if (item) {
-              item.value = Math.max(0, Number(e.target.value) || 0);
-              saveState();
-              renderAll();
-              showToast('Asset valuation updated');
-            }
-          });
+        const typeFlt = document.getElementById('flt-type').value;
+        const filtered = sorted.filter(t => {
+          if (activeLedgerFilter !== 'ALL' && t.ledger !== activeLedgerFilter) return false;
+          if (typeFlt !== 'ALL' && t.type !== typeFlt) return false;
+          return true;
         });
 
-        assetsTbody.querySelectorAll('[data-collect-rec]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const item = state.assets.find(x => x.id === btn.getAttribute('data-collect-rec'));
-            if (item && item.value > 0) {
-              const collected = Number(item.value);
-              state.transactions.push({
-                id: 'tx_' + Date.now(),
-                date: TODAY_STR,
-                ledger: 'Personal',
-                type: 'income',
-                category: 'Receivables Collected',
-                desc: `Collected: ${item.name}`,
-                amountZmw: collected
-              });
-              item.value = 0;
-              saveState();
-              renderAll();
-              showToast(`Collected ${fmt(collected)} into Personal Income!`);
-            }
-          });
-        });
+        document.getElementById('full-ledger-tbody').innerHTML = filtered.map(t => `
+          <tr>
+            <td class="mono text-muted">${esc(t.date)}</td>
+            <td>${badgeForLedger(t.ledger)}</td>
+            <td>${esc(t.category)}</td>
+            <td>${esc(t.desc)}</td>
+            <td class="mono ${t.type === 'income' ? 'text-emerald' : 'text-rose'}" style="text-align:right;font-weight:700;">${t.type === 'income' ? '+' : '-'}${fmt(t.amountZmw)}</td>
+            <td style="text-align:right;"><button class="btn btn-sm btn-rose del-tx-btn" data-id="${t.id}">Del</button></td>
+          </tr>
+        `).join('');
 
-        assetsTbody.querySelectorAll('[data-del-asset]').forEach(btn => {
+        document.querySelectorAll('.del-tx-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-del-asset');
-            state.assets = state.assets.filter(x => x.id !== id);
+            state.transactions = state.transactions.filter(x => x.id !== btn.getAttribute('data-id'));
             saveState();
             renderAll();
-          });
-        });
-
-        // Liabilities Table
-        const liabTbody = document.getElementById('liabilities-tbody');
-        liabTbody.innerHTML = state.liabilities.map(l => {
-          const isPaid = Number(l.balance) <= 0;
-          return `
-            <tr class="hover:bg-slate-900/50 transition ${isPaid ? 'opacity-60' : ''}">
-              <td class="py-2.5 pr-2">
-                <div class="font-medium ${isPaid ? 'line-through text-slate-400' : 'text-slate-200'}">${escapeHtml(l.name)}</div>
-                <span class="text-[10px] text-slate-400">${escapeHtml(l.tier)}</span>
-              </td>
-              <td class="py-2.5 px-2 text-right font-mono text-slate-300">${fmt(l.monthly)}</td>
-              <td class="py-2.5 px-2 text-right">
-                <input data-liab-id="${l.id}" type="number" step="25" min="0" value="${l.balance}" class="liab-edit-inp w-24 text-right bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono ${isPaid ? 'text-emerald-400' : 'text-rose-300'} font-semibold focus:outline-none focus:border-rose-500" />
-              </td>
-              <td class="py-2.5 pl-2 text-right whitespace-nowrap space-x-1">
-                ${!isPaid ? `
-                  <button data-pay-log="${l.id}" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 border border-emerald-500/30 font-bold text-[10px] transition" title="Pay 1 installment & log expense to Personal Ledger">
-                    Pay & Log
-                  </button>
-                ` : `<span class="text-[10px] font-bold text-emerald-400">Cleared</span>`}
-                <button data-del-liab="${l.id}" class="px-1.5 py-1 rounded-lg text-slate-500 hover:text-rose-400 text-xs">✕</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        liabTbody.querySelectorAll('.liab-edit-inp').forEach(inp => {
-          inp.addEventListener('change', (e) => {
-            const item = state.liabilities.find(x => x.id === e.target.getAttribute('data-liab-id'));
-            if (item) {
-              item.balance = Math.max(0, Number(e.target.value) || 0);
-              saveState();
-              renderAll();
-              showToast('Debt balance updated');
-            }
-          });
-        });
-
-        liabTbody.querySelectorAll('[data-pay-log]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const item = state.liabilities.find(x => x.id === btn.getAttribute('data-pay-log'));
-            if (item && item.balance > 0) {
-              const payAmt = Math.min(Number(item.balance), Number(item.monthly) || Number(item.balance));
-              item.balance = Math.max(0, Number(item.balance) - payAmt);
-              state.transactions.push({
-                id: 'tx_' + Date.now(),
-                date: TODAY_STR,
-                ledger: 'Personal',
-                type: 'expense',
-                category: 'Debt Repayment',
-                desc: `Debt Payment: ${item.name.split('(')[0].trim()}`,
-                amountZmw: payAmt
-              });
-              saveState();
-              renderAll();
-              showToast(`Paid ${fmt(payAmt)} & logged to Personal Ledger!`);
-            }
-          });
-        });
-
-        liabTbody.querySelectorAll('[data-del-liab]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-del-liab');
-            state.liabilities = state.liabilities.filter(x => x.id !== id);
-            saveState();
-            renderAll();
+            toast('Entry deleted');
           });
         });
       }
 
-      // Render Growth Blockers & 2027 Global Scaling Simulator (Tab 4)
-      function renderGrowthTab(m) {
-        const doneCount = state.blockers.filter(b => b.done).length;
-        const readiness = state.blockers.length > 0 ? Math.round((doneCount / state.blockers.length) * 100) : 100;
-        document.getElementById('readiness-score').textContent = `${readiness}%`;
+      function renderBalanceSheet(m) {
+        const wallets = [
+          { name: 'Personal Cash Wallet (Auto-Synced)', cat: 'Live Wallet', val: Math.max(0, m.map.Personal.net) },
+          { name: 'Booxclash Operating Wallet (Auto-Synced)', cat: 'Live Wallet', val: Math.max(0, m.map.Booxclash.net) },
+          { name: 'Tasheta Stationery Wallet (Auto-Synced)', cat: 'Live Wallet', val: Math.max(0, m.map['Tasheta Stationery'].net) }
+        ];
 
-        const totalProfit = Math.max(0, m.ledgers.Personal.net) + Math.max(0, m.ledgers.Booxclash.net) + Math.max(0, m.ledgers['Tasheta Stationery'].net);
-        const ventureProfit = Math.max(0, m.ledgers.Booxclash.net) + Math.max(0, m.ledgers['Tasheta Stationery'].net);
-        const ventureShare = totalProfit > 0 ? Math.round((ventureProfit / totalProfit) * 100) : 0;
-        document.getElementById('venture-share-kpi').textContent = `${ventureShare}%`;
+        document.getElementById('assets-tbody').innerHTML =
+          wallets.map(w => `
+            <tr>
+              <td class="text-emerald" style="font-weight:700;">${w.name}</td>
+              <td><span class="pill pill-personal">${w.cat}</span></td>
+              <td class="mono" style="text-align:right;font-weight:800;">${fmt(w.val)}</td>
+              <td class="text-muted mono" style="text-align:right;font-size:10px;">Synced</td>
+            </tr>
+          `).join('') +
+          state.assets.map(a => `
+            <tr>
+              <td>${esc(a.name)}</td>
+              <td><span class="pill pill-booxclash">${esc(a.category)}</span></td>
+              <td class="mono" style="text-align:right;font-weight:700;">${fmt(a.value)}</td>
+              <td style="text-align:right;">
+                ${a.category === 'Receivable' && a.value > 0 ? `<button class="btn btn-sm btn-emerald collect-rec-btn" data-id="${a.id}">Collect</button>` : ''}
+                <button class="btn btn-sm btn-rose del-asset-btn" data-id="${a.id}">✕</button>
+              </td>
+            </tr>
+          `).join('');
 
-        const grid = document.getElementById('blockers-grid');
-        grid.innerHTML = state.blockers.map(b => `
-          <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 border ${b.done ? 'border-emerald-500/40 bg-emerald-950/15' : 'border-slate-800'}">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${b.done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-                  ${b.done ? 'Blocker Resolved' : 'Active Growth Blocker'}
-                </span>
-              </div>
-              <h4 class="font-bold text-sm ${b.done ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(b.title)}</h4>
-              <p class="text-xs text-slate-300 leading-relaxed"><strong class="text-emerald-400">Work-Smart Action:</strong> ${escapeHtml(b.fix)}</p>
-            </div>
-            <label class="pt-2.5 border-t border-slate-800/80 inline-flex items-center gap-2 cursor-pointer text-xs font-semibold ${b.done ? 'text-emerald-400' : 'text-slate-300'}">
-              <input data-toggle-b="${b.id}" type="checkbox" ${b.done ? 'checked' : ''} class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
-              <span>${b.done ? 'Completed' : 'Mark Milestone Completed'}</span>
+        document.querySelectorAll('.collect-rec-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const a = state.assets.find(x => x.id === btn.getAttribute('data-id'));
+            if (a && a.value > 0) {
+              state.transactions.push({ id: 'tx_' + Date.now(), date: TODAY, ledger: 'Personal', type: 'income', category: 'Receivables Collected', desc: `Collected: ${a.name}`, amountZmw: a.value });
+              a.value = 0;
+              saveState();
+              renderAll();
+              toast('Receivable collected into Personal Income!');
+            }
+          });
+        });
+
+        document.querySelectorAll('.del-asset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.assets = state.assets.filter(x => x.id !== btn.getAttribute('data-id'));
+            saveState();
+            renderAll();
+          });
+        });
+
+        document.getElementById('liabilities-tbody').innerHTML = state.liabilities.map(l => `
+          <tr>
+            <td><strong>${esc(l.name)}</strong><div class="text-muted" style="font-size:10px;">${esc(l.tier)}</div></td>
+            <td class="mono" style="text-align:right;">${fmt(l.monthly)}</td>
+            <td class="mono ${l.balance <= 0 ? 'text-emerald' : 'text-rose'}" style="text-align:right;font-weight:700;">${fmt(l.balance)}</td>
+            <td style="text-align:right;">
+              ${l.balance > 0 ? `<button class="btn btn-sm btn-emerald pay-liab-btn" data-id="${l.id}">Pay &amp; Log</button>` : `<span class="text-emerald" style="font-size:11px;font-weight:700;">Cleared</span>`}
+            </td>
+          </tr>
+        `).join('');
+
+        document.querySelectorAll('.pay-liab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const l = state.liabilities.find(x => x.id === btn.getAttribute('data-id'));
+            if (l && l.balance > 0) {
+              const pay = Math.min(l.balance, l.monthly || l.balance);
+              l.balance = Math.max(0, l.balance - pay);
+              state.transactions.push({ id: 'tx_' + Date.now(), date: TODAY, ledger: 'Personal', type: 'expense', category: 'Debt Repayment', desc: `Paid: ${l.name.split('(')[0].trim()}`, amountZmw: pay });
+              saveState();
+              renderAll();
+              toast(`Paid ${fmt(pay)} & logged to Personal Ledger!`);
+            }
+          });
+        });
+
+        document.getElementById('blockers-container').innerHTML = state.blockers.length === 0
+          ? `<div class="text-muted" style="font-size:12px;">No checklist items yet.</div>`
+          : state.blockers.map(b => `
+          <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <strong style="font-size:13px;${b.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${esc(b.title)}</strong>
+            <p class="text-muted" style="font-size:12px;">${esc(b.fix)}</p>
+            <label style="font-size:11px;color:var(--emerald);font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
+              <input type="checkbox" class="blk-chk" data-id="${b.id}" ${b.done ? 'checked' : ''} />
+              <span>${b.done ? 'Milestone Completed' : 'Mark Completed'}</span>
             </label>
           </div>
         `).join('');
 
-        grid.querySelectorAll('[data-toggle-b]').forEach(chk => {
+        document.querySelectorAll('.blk-chk').forEach(chk => {
           chk.addEventListener('change', (e) => {
-            const item = state.blockers.find(x => x.id === e.target.getAttribute('data-toggle-b'));
-            if (item) {
-              item.done = e.target.checked;
-              saveState();
-              renderGrowthTab(computeMetrics());
-            }
+            const b = state.blockers.find(x => x.id === e.target.getAttribute('data-id'));
+            if (b) { b.done = e.target.checked; saveState(); renderAll(); }
           });
         });
-
-        renderSimulator();
       }
 
-      function renderSimulator() {
-        const sim = state.simulator;
-        const rate = Number(state.fxRate) || 22.72;
-
-        document.getElementById('sim-schools').value = sim.schools;
-        document.getElementById('sim-fee').value = sim.feeUsd;
-        document.getElementById('sim-ts-rev').value = sim.tsRev;
-        document.getElementById('sim-ts-margin').value = sim.tsMargin;
-        document.getElementById('sim-reinvest').value = sim.reinvest;
-
-        const bxMonthlyZmw = sim.schools * sim.feeUsd * rate;
-        const bxNetProfit = bxMonthlyZmw * 0.85; // 85% SaaS gross margin after cloud/API
-        const tsNetProfit = sim.tsRev * (sim.tsMargin / 100);
-        const monthlyReinvested = (bxNetProfit + tsNetProfit) * (sim.reinvest / 100);
-
-        document.getElementById('sim-schools-val').textContent = `${sim.schools} Schools`;
-        document.getElementById('sim-fee-val').textContent = `$${sim.feeUsd}/mo (K${Math.round(sim.feeUsd * rate).toLocaleString()})`;
-        document.getElementById('sim-ts-rev-val').textContent = `${fmt(sim.tsRev)} / mo`;
-        document.getElementById('sim-ts-margin-val').textContent = `${sim.tsMargin}%`;
-        document.getElementById('sim-reinvest-val').textContent = `${sim.reinvest}%`;
-
-        // Ramp across Q1 -> Q4 2027 (35%, 60%, 85%, 100% of target scale)
-        const q1 = monthlyReinvested * 3 * 0.35;
-        const q2 = q1 + monthlyReinvested * 3 * 0.60;
-        const q3 = q2 + monthlyReinvested * 3 * 0.85;
-        const q4 = q3 + monthlyReinvested * 3 * 1.00;
-
-        document.getElementById('sim-q1').textContent = fmt(q1);
-        document.getElementById('sim-q2').textContent = fmt(q2);
-        document.getElementById('sim-q3').textContent = fmt(q3);
-        document.getElementById('sim-q4').textContent = fmt(q4);
-        document.getElementById('sim-q4-wealth').textContent = `+${fmt(q4)}`;
-
-        // Custom SVG Growth Curve Chart
-        const pts = [
-          { label: 'Start 27', val: 0 },
-          { label: 'Q1 2027', val: q1 },
-          { label: 'Q2 2027', val: q2 },
-          { label: 'Q3 2027', val: q3 },
-          { label: 'Q4 2027', val: q4 }
-        ];
-        const maxV = Math.max(1000, q4);
-        const w = 520;
-        const h = 155;
-        const top = 22;
-        const bot = 128;
-        const cH = bot - top;
-
-        const coords = pts.map((p, i) => {
-          const x = 45 + i * 110;
-          const y = bot - (p.val / maxV) * cH;
-          return { x, y, label: p.label, val: p.val };
-        });
-
-        const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
-        const areaD = `${pathD} L ${coords[coords.length - 1].x} ${bot} L ${coords[0].x} ${bot} Z`;
-
-        let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto overflow-visible">`;
-        svg += `<defs><linearGradient id="gwGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/></linearGradient></defs>`;
-        svg += `<path d="${areaD}" fill="url(#gwGrad)"/>`;
-        svg += `<path d="${pathD}" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>`;
-        coords.forEach(c => {
-          svg += `<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#10b981" stroke="#060a14" stroke-width="2"/>`;
-          svg += `<text x="${c.x}" y="${c.y - 9}" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="JetBrains Mono" font-weight="700">${fmt(c.val)}</text>`;
-          svg += `<text x="${c.x}" y="${h - 6}" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="Inter">${c.label}</text>`;
-        });
-        svg += `</svg>`;
-        document.getElementById('sim-growth-chart').innerHTML = svg;
-      }
-
-      // Edit Transaction Helper
-      function startEditTransaction(id) {
-        const tx = state.transactions.find(t => t.id === id);
-        if (!tx) return;
-
-        switchTab('hub');
-        document.getElementById('tx-edit-id').value = tx.id;
-        setLedgerPill(tx.ledger);
-        setTypePill(tx.type);
-        updateCategoryDropdown();
-        document.getElementById('tx-category').value = tx.category;
-        document.getElementById('tx-amount').value = tx.amountZmw;
-        document.getElementById('tx-currency').value = 'ZMW';
-        document.getElementById('tx-date').value = tx.date;
-        document.getElementById('tx-desc').value = tx.desc;
-
-        document.getElementById('edit-mode-badge').classList.remove('hidden');
-        document.getElementById('tx-cancel-edit').classList.remove('hidden');
-        updateCategoryDropdown();
-        document.getElementById('quick-entry-card').scrollIntoView({ behavior: 'smooth' });
-      }
-
-      function resetTxForm() {
-        document.getElementById('tx-edit-id').value = '';
-        document.getElementById('tx-amount').value = '';
-        document.getElementById('tx-desc').value = '';
-        document.getElementById('tx-date').value = TODAY_STR;
-        document.getElementById('edit-mode-badge').classList.add('hidden');
-        document.getElementById('tx-cancel-edit').classList.add('hidden');
-        updateCategoryDropdown();
-      }
-
-      function setLedgerPill(ledgerName) {
-        document.getElementById('tx-ledger').value = ledgerName;
-        document.querySelectorAll('.ledger-pill').forEach(btn => {
-          const val = btn.getAttribute('data-ledger-choice');
-          const active = val === ledgerName;
-          if (!active) {
-            btn.className = 'ledger-pill py-2.5 px-2 rounded-xl text-xs font-semibold border transition text-center bg-slate-900 border-slate-700 text-slate-300';
-          } else if (val === 'Booxclash') {
-            btn.className = 'ledger-pill py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center bg-cyan-500/20 border-cyan-400 text-cyan-300';
-          } else if (val === 'Tasheta Stationery') {
-            btn.className = 'ledger-pill py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center bg-amber-500/20 border-amber-400 text-amber-300';
-          } else {
-            btn.className = 'ledger-pill py-2.5 px-2 rounded-xl text-xs font-bold border transition text-center bg-emerald-500/20 border-emerald-500 text-emerald-300';
-          }
-        });
-      }
-
-      function setTypePill(typeVal) {
-        document.getElementById('tx-type').value = typeVal;
-        document.querySelectorAll('.type-pill').forEach(btn => {
-          const val = btn.getAttribute('data-type-choice');
-          const active = val === typeVal;
-          if (!active) {
-            btn.className = 'type-pill py-2.5 px-3 rounded-xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 bg-slate-900 text-slate-300 border-slate-700';
-          } else if (val === 'income') {
-            btn.className = 'type-pill py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 border-emerald-400';
-          } else {
-            btn.className = 'type-pill py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-rose-500 text-slate-950 border-rose-400';
-          }
-        });
-      }
-
-      function switchTab(tabKey) {
-        document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
-        const el = document.getElementById(`tab-${tabKey}`);
-        if (el) el.classList.remove('hidden');
-
-        const titles = {
-          hub: 'Command Hub & Quick Entry',
-          ledgers: 'Income & Expense Ledgers (Personal • Booxclash • Tasheta)',
-          balance: 'Assets, Liabilities & Debt Elimination',
-          growth: 'Asset Growth Blockers & 2027 Global Scaling Plan'
-        };
-        document.getElementById('page-title').textContent = titles[tabKey] || 'Command Center';
-
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-          const active = btn.getAttribute('data-tab') === tabKey;
-          btn.className = active
-            ? 'nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-            : 'nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition-all';
-        });
-
-        if (window.innerWidth < 1024) {
-          document.getElementById('nav-menu').classList.add('hidden');
-        }
-      }
-
-      function downloadCsv(rows, filename) {
-        const header = ['Date', 'Ledger', 'Type', 'Category', 'Description', 'Amount_ZMW', 'Amount_USD'];
-        const rate = Number(state.fxRate) || 22.72;
-        const lines = [header.join(',')];
-        rows.forEach(r => {
-          const usd = (Number(r.amountZmw) / rate).toFixed(2);
-          const safeDesc = `"${String(r.desc).replace(/"/g, '""')}"`;
-          const safeCat = `"${String(r.category).replace(/"/g, '""')}"`;
-          lines.push([r.date, `"${r.ledger}"`, r.type, safeCat, safeDesc, r.amountZmw, usd].join(','));
-        });
-        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url);
+      function populateTxCategories() {
+        const l = document.getElementById('tx-ledger').value;
+        const t = document.getElementById('tx-type').value;
+        const list = (CATEGORIES[l] && CATEGORIES[l][t]) || [];
+        document.getElementById('tx-category').innerHTML = list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       }
 
       function initEvents() {
-        document.getElementById('tx-date').value = TODAY_STR;
-        updateCategoryDropdown();
+        document.getElementById('tx-date').value = TODAY;
+        populateTxCategories();
 
-        // Sidebar Navigation
+        // Navigation Tabs
+        const titles = {
+          simulator: 'Decision & Projection Sliders + Lock-In Engine',
+          hub: 'Command Hub & Quick Income / Expenditure Entry',
+          ledgers: '3-Account Income & Expenditure Book',
+          balance: 'Assets, Liabilities & 2027 Global Scaling Roadmap'
+        };
         document.querySelectorAll('.nav-btn').forEach(btn => {
-          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
-        });
-        document.getElementById('mobile-nav-btn').addEventListener('click', () => {
-          document.getElementById('nav-menu').classList.toggle('hidden');
-        });
-
-        // Header "+ Record Income / Expense"
-        document.getElementById('quick-record-btn').addEventListener('click', () => {
-          switchTab('hub');
-          document.getElementById('quick-entry-card').scrollIntoView({ behavior: 'smooth' });
-          document.getElementById('tx-amount').focus();
-        });
-
-        // Ledger Pills & Type Pills in Quick Entry Form
-        document.querySelectorAll('.ledger-pill').forEach(btn => {
           btn.addEventListener('click', () => {
-            setLedgerPill(btn.getAttribute('data-ledger-choice'));
-            updateCategoryDropdown();
-          });
-        });
-        document.querySelectorAll('.type-pill').forEach(btn => {
-          btn.addEventListener('click', () => {
-            setTypePill(btn.getAttribute('data-type-choice'));
-            updateCategoryDropdown();
+            const tab = btn.getAttribute('data-tab');
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('topbar-title').textContent = titles[tab] || '';
+            document.getElementById('nav-list').classList.remove('open');
           });
         });
 
-        // Submit Transaction Form
-        document.getElementById('tx-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const editId = document.getElementById('tx-edit-id').value;
-          const ledger = document.getElementById('tx-ledger').value;
-          const type = document.getElementById('tx-type').value;
-          const rawAmt = parseFloat(document.getElementById('tx-amount').value);
-          const curr = document.getElementById('tx-currency').value;
-          const date = document.getElementById('tx-date').value || TODAY_STR;
-          const category = document.getElementById('tx-category').value;
-          const desc = document.getElementById('tx-desc').value.trim();
-
-          if (!rawAmt || rawAmt <= 0 || !desc) return;
-          const amountZmw = curr === 'USD' ? Math.round(rawAmt * (Number(state.fxRate) || 22.72)) : Math.round(rawAmt);
-
-          if (editId) {
-            const existing = state.transactions.find(t => t.id === editId);
-            if (existing) {
-              Object.assign(existing, { ledger, type, amountZmw, date, category, desc });
-              showToast(`Updated entry in ${ledger} Ledger`);
-            }
-          } else {
-            state.transactions.push({
-              id: 'tx_' + Date.now(),
-              date,
-              ledger,
-              type,
-              category,
-              desc,
-              amountZmw
-            });
-            showToast(`Recorded ${type === 'income' ? '+' : '-'}${fmt(amountZmw)} in ${ledger}`);
-          }
-
-          resetTxForm();
-          saveState();
-          renderAll();
+        document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
+          document.getElementById('nav-list').classList.toggle('open');
         });
 
-        document.getElementById('tx-cancel-edit').addEventListener('click', resetTxForm);
+        // Simulator Controls & Sliders
+        document.getElementById('sim-item-name').addEventListener('input', e => { state.sim.itemName = e.target.value; saveState(); renderSimulator(); });
+        document.getElementById('sim-wallet').addEventListener('change', e => { state.sim.wallet = e.target.value; saveState(); renderSimulator(); });
+        document.getElementById('sim-freq').addEventListener('change', e => { state.sim.freq = e.target.value; saveState(); renderSimulator(); });
 
-        // Open Specific Ledger from Scorecard
-        document.querySelectorAll('.open-ledger-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeLedgerFilter = btn.getAttribute('data-open-ledger');
-            switchTab('ledgers');
-            renderFullLedger();
-          });
-        });
+        document.getElementById('sim-amt-range').addEventListener('input', e => { state.sim.amount = Number(e.target.value); saveState(); renderSimulator(); });
+        document.getElementById('sim-amt-num').addEventListener('input', e => { state.sim.amount = Math.max(0, Number(e.target.value) || 0); saveState(); renderSimulator(); });
 
-        // Ledger Filter Tabs & Inputs (Tab 2)
-        document.querySelectorAll('.ledger-tab-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeLedgerFilter = btn.getAttribute('data-filter-ledger');
-            renderFullLedger();
-          });
-        });
-        ['filter-type', 'filter-month', 'filter-search'].forEach(id => {
-          document.getElementById(id).addEventListener('input', renderFullLedger);
-        });
-        document.getElementById('ledger-add-jump').addEventListener('click', () => {
-          if (activeLedgerFilter !== 'ALL') {
-            setLedgerPill(activeLedgerFilter);
-            updateCategoryDropdown();
-          }
-          switchTab('hub');
-          document.getElementById('tx-amount').focus();
-        });
-        document.getElementById('export-filtered-csv').addEventListener('click', () => {
-          const rows = getFilteredTransactions();
-          downloadCsv(rows, `ledger-${activeLedgerFilter.toLowerCase().replace(/\s+/g, '-')}-${TODAY_STR}.csv`);
-          showToast('Filtered ledger exported (.csv)');
-        });
-
-        // Currency Switch & FX Rate
-        document.getElementById('curr-zmw').addEventListener('click', () => {
-          state.currency = 'ZMW';
-          saveState();
-          renderAll();
-        });
-        document.getElementById('curr-usd').addEventListener('click', () => {
-          state.currency = 'USD';
-          saveState();
-          renderAll();
-        });
-        document.getElementById('fx-save-btn').addEventListener('click', () => {
-          const v = parseFloat(document.getElementById('fx-input').value);
-          if (v > 0) {
-            state.fxRate = v;
-            saveState();
-            renderAll();
-            showToast(`Exchange rate updated to K${v.toFixed(2)} / USD`);
-          }
-        });
-
-        // Add Asset & Add Liability Forms (Tab 3)
-        document.getElementById('toggle-add-asset').addEventListener('click', () => {
-          document.getElementById('add-asset-form').classList.toggle('hidden');
-        });
-        document.getElementById('add-asset-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const name = document.getElementById('asset-name').value.trim();
-          const category = document.getElementById('asset-cat').value;
-          const value = Math.max(0, Number(document.getElementById('asset-value').value) || 0);
-          if (!name) return;
-          state.assets.push({ id: 'a_' + Date.now(), name, category, value });
-          e.target.reset();
-          e.target.classList.add('hidden');
-          saveState();
-          renderAll();
-          showToast('New asset added');
-        });
-
-        document.getElementById('toggle-add-liability').addEventListener('click', () => {
-          document.getElementById('add-liability-form').classList.toggle('hidden');
-        });
-        document.getElementById('add-liability-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const name = document.getElementById('liab-name').value.trim();
-          const tier = document.getElementById('liab-tier').value;
-          const balance = Math.max(0, Number(document.getElementById('liab-balance').value) || 0);
-          const monthly = Math.max(0, Number(document.getElementById('liab-monthly').value) || 0);
-          if (!name) return;
-          state.liabilities.push({ id: 'l_' + Date.now(), name, tier, balance, monthly });
-          e.target.reset();
-          e.target.classList.add('hidden');
-          saveState();
-          renderAll();
-          showToast('New debt added');
-        });
-
-        // 2027 Simulator Sliders (Tab 4)
-        const simMap = [
-          ['sim-schools', 'schools'],
-          ['sim-fee', 'feeUsd'],
-          ['sim-ts-rev', 'tsRev'],
-          ['sim-ts-margin', 'tsMargin'],
-          ['sim-reinvest', 'reinvest']
+        const sliderBindings = [
+          ['sld-food', 'food'],
+          ['sld-rent', 'rent'],
+          ['sld-utils', 'utils'],
+          ['sld-nguzu', 'nguzu'],
+          ['sld-side', 'side'],
+          ['sld-schools', 'schools'],
+          ['sld-tasheta', 'tashetaReinvest']
         ];
-        simMap.forEach(([elId, key]) => {
-          document.getElementById(elId).addEventListener('input', (e) => {
-            state.simulator[key] = Number(e.target.value);
+        sliderBindings.forEach(([id, key]) => {
+          document.getElementById(id).addEventListener('input', e => {
+            state.sim[key] = Number(e.target.value);
             saveState();
             renderSimulator();
           });
         });
 
-        // Backup / Reset Dropdown
-        const bBtn = document.getElementById('backup-menu-btn');
-        const bDrop = document.getElementById('backup-dropdown');
-        bBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          bDrop.classList.toggle('hidden');
-        });
-        document.addEventListener('click', () => bDrop.classList.add('hidden'));
-
-        document.getElementById('export-json-btn').addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `wealth-venture-backup-${TODAY_STR}.json`;
-          a.click();
-          URL.revokeObjectURL(url);
-          showToast('Full backup downloaded (.json)');
+        // Lock In Projection & Unlock
+        document.getElementById('btn-lock-plan').addEventListener('click', () => {
+          state.lockedPlan = Object.assign({}, state.sim, {
+            lockedAt: new Date().toLocaleString()
+          });
+          saveState();
+          renderSimulator();
+          toast('Projection Locked In! Monitoring actual spend against your targets.');
         });
 
-        document.getElementById('export-all-csv-btn').addEventListener('click', () => {
-          downloadCsv(state.transactions, `all-ledgers-${TODAY_STR}.csv`);
-          showToast('All 3 ledgers exported (.csv)');
+        document.getElementById('btn-unlock-plan').addEventListener('click', () => {
+          state.lockedPlan = null;
+          saveState();
+          renderSimulator();
+          toast('Projection Unlocked');
         });
 
-        document.getElementById('import-input').addEventListener('change', (e) => {
-          const file = e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (evt) => {
-            try {
-              const parsed = JSON.parse(evt.target.result);
-              if (parsed && Array.isArray(parsed.transactions)) {
-                state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
-                saveState();
-                renderAll();
-                showToast('Backup restored!');
-              } else {
-                showToast('Invalid JSON backup file', 'rose');
-              }
-            } catch (err) {
-              showToast('Could not read JSON file', 'rose');
-            }
-          };
-          reader.readAsText(file);
-          e.target.value = '';
+        // Save to Safe-Buy Queue
+        document.getElementById('btn-save-wishlist').addEventListener('click', () => {
+          if (state.sim.amount <= 0) { toast('Set an item amount above K0 first.'); return; }
+          state.wishlist.push({
+            id: 'w_' + Date.now(),
+            name: state.sim.itemName.trim() || 'Planned Purchase',
+            amount: state.sim.amount,
+            wallet: state.sim.wallet,
+            note: 'Added from Decision Sandbox — buy once cash buffer is ready'
+          });
+          saveState();
+          renderSimulator();
+          toast(`Added "${state.sim.itemName || 'Planned Purchase'}" to Safe-Buy Queue!`);
         });
 
-        document.getElementById('clear-samples-btn').addEventListener('click', () => {
-          state.transactions = [];
+        // Quick Transaction Entry Form
+        document.getElementById('tx-ledger').addEventListener('change', populateTxCategories);
+        document.getElementById('tx-type').addEventListener('change', populateTxCategories);
+        document.getElementById('tx-entry-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const amt = parseFloat(document.getElementById('tx-amount').value);
+          const desc = document.getElementById('tx-desc').value.trim();
+          if (!amt || amt <= 0 || !desc) return;
+          state.transactions.push({
+            id: 'tx_' + Date.now(),
+            date: document.getElementById('tx-date').value || TODAY,
+            ledger: document.getElementById('tx-ledger').value,
+            type: document.getElementById('tx-type').value,
+            category: document.getElementById('tx-category').value,
+            desc,
+            amountZmw: Math.round(amt)
+          });
+          document.getElementById('tx-amount').value = '';
+          document.getElementById('tx-desc').value = '';
           saveState();
           renderAll();
-          showToast('Sample transactions cleared — ready for your live entries!');
+          toast('Transaction recorded & wallets updated!');
         });
 
-        document.getElementById('reset-default-btn').addEventListener('click', () => {
+        // Full Ledger Filters & CSV Export
+        document.querySelectorAll('.ledger-flt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeLedgerFilter = btn.getAttribute('data-flt');
+            document.querySelectorAll('.ledger-flt-btn').forEach(b => b.className = 'btn btn-sm ledger-flt-btn');
+            btn.className = 'btn btn-sm btn-emerald ledger-flt-btn';
+            renderTransactionsTables();
+          });
+        });
+        document.getElementById('flt-type').addEventListener('change', renderTransactionsTables);
+
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+          const lines = ['Date,Ledger,Type,Category,Description,Amount_ZMW'];
+          state.transactions.forEach(t => lines.push([t.date, `"${t.ledger}"`, t.type, `"${t.category}"`, `"${t.desc.replace(/"/g, '""')}"`, t.amountZmw].join(',')));
+          const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `wealth-ledgers-${TODAY}.csv`;
+          a.click();
+        });
+
+        // Add Asset & Liability Forms
+        document.getElementById('btn-toggle-asset').addEventListener('click', () => document.getElementById('form-add-asset').classList.toggle('hidden'));
+        document.getElementById('form-add-asset').addEventListener('submit', e => {
+          e.preventDefault();
+          state.assets.push({ id: 'a_' + Date.now(), name: document.getElementById('new-asset-name').value.trim(), category: 'Asset', value: Number(document.getElementById('new-asset-val').value) || 0 });
+          e.target.reset();
+          e.target.classList.add('hidden');
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btn-toggle-liab').addEventListener('click', () => document.getElementById('form-add-liab').classList.toggle('hidden'));
+        document.getElementById('form-add-liab').addEventListener('submit', e => {
+          e.preventDefault();
+          state.liabilities.push({ id: 'l_' + Date.now(), name: document.getElementById('new-liab-name').value.trim(), tier: 'Installment', balance: Number(document.getElementById('new-liab-bal').value) || 0, monthly: Number(document.getElementById('new-liab-step').value) || 0 });
+          e.target.reset();
+          e.target.classList.add('hidden');
+          saveState();
+          renderAll();
+        });
+
+        // Currency, FX, Backup & Reset
+        document.getElementById('btn-curr-zmw').addEventListener('click', () => { state.currency = 'ZMW'; saveState(); renderAll(); });
+        document.getElementById('btn-curr-usd').addEventListener('click', () => { state.currency = 'USD'; saveState(); renderAll(); });
+        document.getElementById('fx-save-btn').addEventListener('click', () => {
+          const v = parseFloat(document.getElementById('fx-rate-input').value);
+          if (v > 0) { state.fxRate = v; saveState(); renderAll(); toast(`FX set to K${v.toFixed(2)}`); }
+        });
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `wealth-command-backup-${TODAY}.json`;
+          a.click();
+        });
+
+        document.getElementById('input-import-json').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const r = new FileReader();
+          r.onload = ev => {
+            try {
+              const p = JSON.parse(ev.target.result);
+              if (p && p.transactions) { state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), p); saveState(); renderAll(); toast('Backup restored!'); }
+            } catch (err) { toast('Invalid JSON file'); }
+          };
+          r.readAsText(file);
+        });
+
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+          if (!confirm('Reset everything to an empty baseline? This deletes your saved entries.')) return;
           state = JSON.parse(JSON.stringify(DEFAULT_STATE));
           saveState();
           renderAll();
-          showToast('Reset to baseline numbers');
+          toast('Reset to empty baseline');
         });
       }
 
