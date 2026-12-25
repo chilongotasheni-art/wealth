@@ -240,7 +240,7 @@
 
           <!-- Remaining Short-Term & Installment Debt -->
           <div class="glass-card rounded-2xl p-4 sm:col-span-2 xl:col-span-1">
-            <div class="text-xs text-rose-400 font-semibold">Short-Term & Nguzu Debt</div>
+            <div class="text-xs text-rose-400 font-semibold">Short-Term Debt</div>
             <div id="kpi-short-debt" class="text-xl sm:text-2xl font-extrabold font-mono text-rose-400 mt-1">K4,112</div>
             <div id="kpi-short-debt-sub" class="text-[11px] text-slate-400 mt-1 font-mono">Target: K0 by Q1 2027</div>
           </div>
@@ -706,7 +706,7 @@
                   <span class="text-cyan-300 font-semibold">Booxclash Subscribed Schools (2027 Target)</span>
                   <span id="sim-schools-val" class="font-mono font-bold text-white">25 Schools</span>
                 </div>
-                <input id="sim-schools" type="range" min="2" max="150" step="1" value="25" class="w-full cursor-pointer" />
+                <input id="sim-schools" type="range" min="0" max="150" step="1" value="0" class="w-full cursor-pointer" />
                 <div class="flex justify-between text-[10px] text-slate-500 font-mono"><span>2 (Now)</span><span>30 (ZM)</span><span>80 (Africa)</span><span>150 (Global)</span></div>
               </div>
 
@@ -715,7 +715,7 @@
                   <span class="text-cyan-300 font-semibold">Booxclash Monthly Fee / School (USD)</span>
                   <span id="sim-fee-val" class="font-mono font-bold text-white">$45/mo (K1,022)</span>
                 </div>
-                <input id="sim-fee" type="range" min="15" max="100" step="5" value="45" class="w-full cursor-pointer" />
+                <input id="sim-fee" type="range" min="0" max="100" step="5" value="0" class="w-full cursor-pointer" />
               </div>
 
               <div>
@@ -723,7 +723,7 @@
                   <span class="text-amber-300 font-semibold">Tasheta Stationery Monthly Sales (ZMW)</span>
                   <span id="sim-ts-rev-val" class="font-mono font-bold text-white">K12,000 / mo</span>
                 </div>
-                <input id="sim-ts-rev" type="range" min="2000" max="35000" step="500" value="12000" class="w-full cursor-pointer" />
+                <input id="sim-ts-rev" type="range" min="0" max="35000" step="500" value="0" class="w-full cursor-pointer" />
               </div>
 
               <div>
@@ -731,7 +731,7 @@
                   <span class="text-amber-300 font-semibold">Tasheta Net Margin (%)</span>
                   <span id="sim-ts-margin-val" class="font-mono font-bold text-white">28%</span>
                 </div>
-                <input id="sim-ts-margin" type="range" min="15" max="45" step="1" value="28" class="w-full cursor-pointer" />
+                <input id="sim-ts-margin" type="range" min="0" max="45" step="1" value="0" class="w-full cursor-pointer" />
               </div>
 
               <div>
@@ -739,7 +739,7 @@
                   <span class="text-emerald-300 font-semibold">Venture Profit Reinvestment Rate (%)</span>
                   <span id="sim-reinvest-val" class="font-mono font-bold text-white">70%</span>
                 </div>
-                <input id="sim-reinvest" type="range" min="20" max="95" step="5" value="70" class="w-full cursor-pointer" />
+                <input id="sim-reinvest" type="range" min="0" max="95" step="5" value="0" class="w-full cursor-pointer" />
               </div>
             </div>
 
@@ -835,82 +835,14 @@
 
       const TODAY_STR = new Date().toISOString().slice(0, 10);
 
-      // Starter Transactions matching User's Real Figures
-      const SAMPLE_TRANSACTIONS = [
-        // Personal Income
-        { id: 'tx1', date: TODAY_STR, ledger: 'Personal', type: 'income', category: 'Salary Take-Home', desc: 'December Net Salary (after K4,461 bank loan)', amountZmw: 6857 },
-        { id: 'tx2', date: TODAY_STR, ledger: 'Personal', type: 'income', category: "Wife's Contribution", desc: 'Monthly Household Contribution', amountZmw: 1200 },
-        { id: 'tx3', date: TODAY_STR, ledger: 'Personal', type: 'income', category: 'Side / Grade 7 ID Work', desc: 'Grade 7 IDs & School Printing Payout', amountZmw: 2900 },
-        // Personal Expenditure
-        { id: 'tx4', date: TODAY_STR, ledger: 'Personal', type: 'expense', category: 'Rent / Housing', desc: 'December Rent (Moves to K0 in Jan)', amountZmw: 2600 },
-        { id: 'tx5', date: TODAY_STR, ledger: 'Personal', type: 'expense', category: 'Food & Groceries', desc: 'Monthly Household Groceries', amountZmw: 3000 },
-        { id: 'tx6', date: TODAY_STR, ledger: 'Personal', type: 'expense', category: 'ZESCO / Water / Transport', desc: 'Utilities & Transport (Data covered by Booxclash)', amountZmw: 300 },
-        { id: 'tx7', date: TODAY_STR, ledger: 'Personal', type: 'expense', category: 'Family / Mum Support', desc: 'Monthly Support for Mum', amountZmw: 200 },
-        { id: 'tx8', date: TODAY_STR, ledger: 'Personal', type: 'expense', category: 'Personal / Misc', desc: 'Laptop Keyboard Replacement (K250) + Card FX (K80)', amountZmw: 330 },
-        { id: 'tx9', date: TODAY_STR, ledger: 'Personal', type: 'expense', category: 'Debt Repayment', desc: 'Cleared 8 Short-Term Apps (K2,087) + Nguzu #1 (K675)', amountZmw: 2762 },
-
-        // Booxclash Income & Expenditure
-        { id: 'tx10', date: TODAY_STR, ledger: 'Booxclash', type: 'income', category: 'School Subscriptions', desc: 'School #1 Termly SaaS Subscription', amountZmw: 900 },
-        { id: 'tx11', date: TODAY_STR, ledger: 'Booxclash', type: 'income', category: 'School Subscriptions', desc: 'School #2 Termly SaaS Subscription', amountZmw: 900 },
-        { id: 'tx12', date: TODAY_STR, ledger: 'Booxclash', type: 'expense', category: 'Cloud / Server / API', desc: 'New Card Verification ($15 FX) & Domain Ops', amountZmw: 350 },
-
-        // Tasheta Stationery Income & Expenditure
-        { id: 'tx13', date: TODAY_STR, ledger: 'Tasheta Stationery', type: 'income', category: 'Bulk School Orders', desc: 'School Exam Papers & Exercise Books Order', amountZmw: 2100 },
-        { id: 'tx14', date: TODAY_STR, ledger: 'Tasheta Stationery', type: 'income', category: 'Retail Stationery Sales', desc: 'Walk-in Stationery, Pens & Binding', amountZmw: 1300 },
-        { id: 'tx15', date: TODAY_STR, ledger: 'Tasheta Stationery', type: 'expense', category: 'Inventory / Stock Restock', desc: 'Wholesale A4 Reams, Covers & Pens Restock', amountZmw: 1850 },
-        { id: 'tx16', date: TODAY_STR, ledger: 'Tasheta Stationery', type: 'expense', category: 'Paper / Toner / Consumables', desc: 'Printer Toner & Laminating Pouches', amountZmw: 430 }
-      ];
-
       const DEFAULT_STATE = {
         fxRate: 22.72,
         currency: 'ZMW',
-        transactions: SAMPLE_TRANSACTIONS,
-        assets: [
-          { id: 'a_ip', name: 'Booxclash Platform IP (2 Active Schools + $300 GCP Credit)', category: 'Venture IP', value: 25000 },
-          { id: 'a_stock', name: 'Tasheta Stationery Physical Stock & Equipment', category: 'Inventory', value: 5200 },
-          { id: 'a_hw', name: 'Laptop & Upgraded Workstation Hardware', category: 'Equipment', value: 5500 },
-          { id: 'a_rec1', name: 'Pending Receivable: School Balance', category: 'Receivable', value: 1250 },
-          { id: 'a_rec2', name: 'Pending Receivable: Mr. Namakando', category: 'Receivable', value: 150 }
-        ],
-        liabilities: [
-          { id: 'l_small', name: '8 Small Debts (Fikiliza, Konza, Mpundu, Kulaplus, Kastarta, Wamaka, Kwacha, Zam)', tier: 'Small Debt', monthly: 2087, balance: 0 },
-          { id: 'l_nguzu', name: 'Nguzu Loan (Remaining 2 Installments @ K675)', tier: 'Installment', monthly: 675, balance: 1350 },
-          { id: 'l_bank', name: 'Bank Standing Order Loan (K4,461/mo)', tier: 'Bank / Payroll', monthly: 4461, balance: 44610 },
-          { id: 'l_payroll', name: 'Payroll Loans (Zamloan BIU K1,985 + BIU Capital K1,345)', tier: 'Bank / Payroll', monthly: 3331, balance: 23980 }
-        ],
-        blockers: [
-          {
-            id: 'b1',
-            title: 'January Salary Cliff vs. K4,461 Bank Standing Order',
-            fix: 'Visit bank branch before Jan month-end to align standing order with regular K11,673.46 gross pay and protect your Personal cash reserve.',
-            done: false
-          },
-          {
-            id: 'b2',
-            title: 'Mixing Personal Spending with Tasheta Stationery Stock Cash',
-            fix: 'Record every stationery sale and restock in the Tasheta Ledger and reinvest 70%+ of profit into high-margin wholesale reams & printing.',
-            done: false
-          },
-          {
-            id: 'b3',
-            title: 'Booxclash Concentrated in 2 Local Schools',
-            fix: 'Deploy multi-tenant self-serve onboarding on Google Cloud ($300 credit) and pitch 10+ schools in Q1–Q2 2027.',
-            done: false
-          },
-          {
-            id: 'b4',
-            title: 'Eliminate Remaining Nguzu Loan (K1,350) Without Re-Borrowing',
-            fix: 'Clear the remaining two K675 installments on schedule while keeping Short-Term App Debt permanently at K0.',
-            done: false
-          }
-        ],
-        simulator: {
-          schools: 25,
-          feeUsd: 45,
-          tsRev: 12000,
-          tsMargin: 28,
-          reinvest: 70
-        }
+        transactions: [],
+        assets: [],
+        liabilities: [],
+        blockers: [],
+        simulator: { schools: 0, feeUsd: 0, tsRev: 0, tsMargin: 0, reinvest: 0 }
       };
 
       let state = loadState();
