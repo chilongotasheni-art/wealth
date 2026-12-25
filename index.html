@@ -1271,7 +1271,7 @@
 
       function renderTransactionsTables() {
         const sorted = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date));
-        document.getElementById('hub-recent-tbody').innerHTML = sorted.slice(0, 6).map(t => `
+        document.getElementById('hub-recent-tbody').innerHTML = sorted.map(t => `
           <tr>
             <td class="mono text-muted">${esc(t.date)}</td>
             <td>${badgeForLedger(t.ledger)}</td>
