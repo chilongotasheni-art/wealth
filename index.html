@@ -1,327 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <title>Wealth &amp; Venture — Planner, Income, Expenditure, Assets &amp; Liabilities</title>
-  <style>
-    :root {
-      --bg-base: #faf9f5;
-      --bg-panel: #f4f1ea;
-      --bg-card: #ffffff;
-      --bg-subtle: #f7f5f0;
-      --border: #e2ddd2;
-      --border-strong: #c9bc9f;
-      --gold: #9a7228;
-      --gold-soft: rgba(154, 114, 40, 0.1);
-      --text-main: #1c1a17;
-      --text-muted: #686156;
-      --green: #2d6a4f;
-      --green-bg: rgba(45, 106, 79, 0.1);
-      --blue: #2b5876;
-      --blue-bg: rgba(43, 88, 118, 0.1);
-      --amber: #a86b15;
-      --amber-bg: rgba(168, 107, 21, 0.12);
-      --crimson: #9e2a2b;
-      --crimson-bg: rgba(158, 42, 43, 0.1);
-      --radius: 12px;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-display: "Cinzel", Georgia, serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: var(--font-sans);
-      background: var(--bg-base);
-      color: var(--text-main);
-      font-size: 14.5px;
-      line-height: 1.55;
-      min-height: 100vh;
-    }
-
-    h1, h2, h3, .brand-title, .crest {
-      font-family: var(--font-display);
-      letter-spacing: 0.03em;
-      color: var(--text-main);
-    }
-
-    .mono { font-variant-numeric: tabular-nums; }
-    .hidden { display: none !important; }
-    .text-green { color: var(--green); }
-    .text-blue { color: var(--blue); }
-    .text-amber { color: var(--amber); }
-    .text-crimson { color: var(--crimson); }
-    .text-gold { color: var(--gold); }
-    .text-muted { color: var(--text-muted); }
-
-    /* Header & 5-Tab Navigation */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(250, 249, 245, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .crest {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1.5px solid var(--gold);
-      background: var(--bg-card);
-      color: var(--gold);
-      font-weight: 800;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .brand-title { font-size: 16.5px; font-weight: 800; }
-    .brand-sub { font-size: 12px; color: var(--text-muted); }
-
-    .tabs-bar {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 20px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .nav-btn {
-      padding: 8px 15px;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .nav-btn:hover { border-color: var(--border-strong); color: var(--text-main); }
-    .nav-btn.active {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
-    }
-
-    /* Container & Persistent KPI Strip */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 20px 20px 48px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 18px; }
-    @media (min-width: 960px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 2px 8px rgba(28, 26, 23, 0.03);
-    }
-    .card-gold { border-top: 3px solid var(--gold); }
-    .card-green { border-top: 3px solid var(--green); }
-    .card-blue { border-top: 3px solid var(--blue); }
-    .card-crimson { border-top: 3px solid var(--crimson); }
-
-    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-val { font-size: 24px; font-weight: 700; margin: 4px 0 2px; }
-    .kpi-sub { font-size: 12px; color: var(--text-muted); }
-
-    /* Buttons & Forms */
-    .btn {
-      padding: 8px 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-    .btn:hover { background: var(--bg-subtle); }
-    .btn-primary { background: var(--green); color: #ffffff; border-color: var(--green); }
-    .btn-primary:hover { filter: brightness(1.06); background: var(--green); }
-    .btn-gold { background: var(--gold); color: #ffffff; border-color: var(--gold); }
-    .btn-gold:hover { filter: brightness(1.06); background: var(--gold); }
-    .btn-crimson { background: var(--crimson-bg); color: var(--crimson); border-color: rgba(158, 42, 43, 0.3); }
-    .btn-blue { background: var(--blue-bg); color: var(--blue); border-color: rgba(43, 88, 118, 0.3); }
-    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
-
-    .input, .select {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 13.5px;
-      outline: none;
-    }
-    .input:focus, .select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
-
-    label.field-lbl {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    /* Sliders */
-    .slider-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .slider-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
-    input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
-
-    /* Verdict & Domino Cards */
-    .verdict {
-      border-radius: 10px;
-      padding: 14px 16px;
-      border: 1px solid;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .verdict-safe { background: var(--green-bg); border-color: rgba(45, 106, 79, 0.35); color: #1b4332; }
-    .verdict-warn { background: var(--amber-bg); border-color: rgba(168, 107, 21, 0.4); color: #6c4308; }
-    .verdict-block { background: var(--crimson-bg); border-color: rgba(158, 42, 43, 0.4); color: #69191a; }
-
-    .impact-item {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--green);
-      border-radius: 8px;
-      padding: 10px 13px;
-      font-size: 13px;
-    }
-    .impact-item.warn { border-left-color: var(--amber); }
-    .impact-item.block { border-left-color: var(--crimson); }
-
-    /* Helper Box */
-    .helper-box {
-      background: var(--bg-subtle);
-      border: 1px dashed var(--border-strong);
-      border-radius: 10px;
-      padding: 14px 16px;
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    /* Tables & Pills */
-    .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
-    th {
-      padding: 10px 8px;
-      border-bottom: 1.5px solid var(--border);
-      color: var(--text-muted);
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    tr:last-child td { border-bottom: none; }
-
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-    .pill-personal { background: var(--green-bg); color: var(--green); }
-    .pill-booxclash { background: var(--blue-bg); color: var(--blue); }
-    .pill-tasheta { background: var(--amber-bg); color: var(--amber); }
-    .pill-gold { background: var(--gold-soft); color: var(--gold); }
-
-    /* Progress Bar */
-    .progress-track { width: 100%; height: 7px; background: var(--bg-panel); border-radius: 99px; overflow: hidden; margin-top: 6px; }
-    .progress-fill { height: 100%; background: var(--green); transition: width 0.25s ease; }
-
-    /* Guard Modal & Toast */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(28, 26, 23, 0.45);
-      backdrop-filter: blur(2px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-card {
-      max-width: 440px;
-      width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-top: 4px solid var(--gold);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.16);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .toast-stack { position: fixed; bottom: 18px; right: 18px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
-    .toast {
-      background: var(--text-main);
-      color: #ffffff;
-      padding: 10px 15px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-    }
-  </style>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-</head>
-<body>
-  <div id="toast-stack" class="toast-stack"></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wealth &amp; Venture</title><style>
+:root{--bg-base:#f5f6f8;--bg-card:#fff;--bg-panel:#edf0f2;--bg-subtle:#f8f9fa;--border:#e1e5e9;--border-strong:#d2d8de;--text-main:#18242a;--text-muted:#64727d;--green:#176b52;--blue:#176b52;--amber:#946019;--crimson:#b13d3d;--gold:#176b52;--gold-soft:#e6f3ed;--green-bg:#e6f3ed;--blue-bg:#e6f3ed;--amber-bg:#fff4e0;--crimson-bg:#fceeee;--radius:12px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg-base);color:var(--text-main);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px;line-height:1.15;font-weight:650}h2{font-size:16px;font-weight:650;letter-spacing:-.2px}h3{font-size:15px}.hidden{display:none!important}.mono{font-variant-numeric:tabular-nums}.text-muted{color:var(--text-muted)}.text-green{color:var(--green)}.text-blue,.text-gold{color:var(--green)}.text-crimson{color:var(--crimson)}.text-amber{color:var(--amber)}
+.sidebar{position:fixed;inset:0 auto 0 0;width:218px;background:#fff;border-right:1px solid var(--border);padding:28px 16px;display:flex;flex-direction:column;gap:36px;z-index:20}.brand{display:flex;align-items:center;gap:10px;padding:0 6px;font-weight:700;letter-spacing:-.5px;font-size:16px}.mark{width:34px;height:34px;border-radius:9px;background:var(--green);display:grid;place-items:center;color:white;font-weight:700;font-size:19px}.nav-tabs{display:grid;gap:5px}.nav-btn{border:0;background:none;text-align:left;color:var(--text-muted);padding:12px 14px;border-radius:8px;font-weight:550;display:flex;gap:12px;align-items:center}.nav-btn.active{background:var(--gold-soft);color:var(--green);font-weight:650}.nav-btn:hover{background:var(--bg-subtle)}.nav-btn.active:hover{background:var(--gold-soft)}.nav-btn svg{width:18px;height:18px;flex:none}.side-bottom{margin-top:auto;font-size:12px;color:var(--text-muted);padding:0 8px}
+.workspace{margin-left:218px;min-width:0}.topbar{height:69px;background:#fff;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:0 36px;gap:16px}.topbar-title{font-size:13px;color:var(--text-muted)}.tools{display:flex;align-items:center;gap:10px}.currency{display:flex;gap:2px;padding:3px;background:var(--bg-panel);border-radius:8px}.currency .btn{border:0;background:transparent}.currency .btn-gold{background:white;color:var(--text-main);box-shadow:0 1px 3px #0001}.settings{position:relative}.settings summary{list-style:none}.settings summary::-webkit-details-marker{display:none}.settings-body{position:absolute;right:0;top:43px;z-index:25;width:270px;background:#fff;padding:16px;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px #12203015;display:grid;gap:10px}.settings-body .btn{width:100%}.settings-body .rules{font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:10px;line-height:1.8}.fx{display:flex;align-items:center;gap:6px}.fx input{min-width:0}.fx .btn{width:auto}
+.container{max-width:1320px;margin:auto;padding:30px 36px 60px;display:flex;flex-direction:column;gap:24px}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:white;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}.metric{padding:18px 20px;min-width:0}.metric+.metric{border-left:1px solid var(--border)}.kpi-label{font-size:12px;font-weight:550;color:var(--text-muted)}.kpi-val{font-size:clamp(20px,2.25vw,29px);font-weight:650;letter-spacing:-.8px;line-height:1.3;overflow-wrap:anywhere;margin:6px 0}.kpi-sub{font-size:11.5px;color:var(--text-muted);line-height:1.5}.tab-view{display:grid;gap:20px}.panel{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:22px;min-width:0;display:grid;gap:18px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.btn{border:1px solid var(--border-strong);background:white;color:var(--text-main);border-radius:7px;padding:9px 13px;font-size:13px;font-weight:550;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;text-decoration:none;cursor:pointer}.btn:hover{background:var(--bg-subtle)}.btn-primary{background:var(--green);border-color:var(--green);color:white}.btn-primary:hover{background:#11563f}.btn-gold{background:var(--gold-soft);color:var(--green);border-color:transparent}.btn-crimson{color:var(--crimson);background:white;border-color:var(--border)}.btn-sm{padding:6px 10px;font-size:12px}.input,.select{padding:9px 10px;border:1px solid var(--border-strong);border-radius:7px;width:100%;min-width:0;background:white;color:var(--text-main);height:40px}.input:focus,.select:focus,button:focus-visible,summary:focus-visible{outline:2px solid #81b8a3;outline-offset:2px}.field-lbl,.budget-field{display:block;color:var(--text-muted);font-size:12px;font-weight:550;margin-bottom:4px}.budget-field input{display:block;margin-top:5px}.entry-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}.entry-form .btn{height:40px}.table-wrap{overflow:auto;width:100%}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;white-space:nowrap}th{color:var(--text-muted);font-size:12px;font-weight:550;background:var(--bg-subtle)}th,td{padding:12px 10px;border-bottom:1px solid var(--border);vertical-align:middle}tr:last-child td{border-bottom:0}td:nth-child(4){white-space:normal;min-width:95px}.pill{display:inline-block;font-size:12px;color:var(--text-muted);font-weight:550}.pill-personal,.pill-booxclash,.pill-tasheta{color:var(--text-main)}.filters{display:flex;flex-wrap:wrap;gap:5px}.summary.grid-3{gap:0}.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.slider-box{padding:13px;border:1px solid var(--border);border-radius:8px;min-width:0}.slider-box>div{flex-wrap:wrap;gap:3px}.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.purchase-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.purchase-fields>div:first-child{grid-column:1/-1}.verdict{padding:14px;border-radius:8px;display:grid;gap:4px;font-size:13px}.verdict-safe{background:var(--green-bg);color:var(--green)}.verdict-warn{background:var(--amber-bg);color:var(--amber)}.verdict-block{background:var(--crimson-bg);color:var(--crimson)}.impact-item{padding:12px 0;border-bottom:1px solid var(--border)}.impact-item:last-child{border-bottom:0}.advanced{padding:0}.advanced>summary{padding:20px 22px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:650}.advanced>summary::after{content:"+";font-size:20px;color:var(--text-muted)}.advanced[open]>summary::after{content:"−"}.advanced-content{padding:0 22px 22px;display:grid;gap:16px}.budget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.line{border-top:1px solid var(--border)}.muted-small{color:var(--text-muted);font-size:12px}.modal-backdrop{position:fixed;inset:0;background:#14252c66;display:grid;place-items:center;z-index:50;padding:18px}.modal-card{background:#fff;padding:22px;border-radius:12px;width:min(100%,450px);display:grid;gap:14px;box-shadow:0 12px 50px #0002}.toast-stack{position:fixed;bottom:20px;right:20px;z-index:60;display:grid;gap:8px}.toast{background:#18242a;color:white;padding:12px 16px;border-radius:8px}.modal-card #modal-pill{display:none}input[type=checkbox]{accent-color:var(--green)}
+@media(max-width:1050px){.container{padding:24px}.topbar{padding:0 24px}.sidebar{width:188px}.workspace{margin-left:188px}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.summary .metric:nth-child(3){border-left:0}.summary .metric:nth-child(n+3){border-top:1px solid var(--border)}.two-col{grid-template-columns:1fr}}
+@media(max-width:700px){.sidebar{position:static;width:auto;padding:14px 12px 0;gap:12px;border-right:0;border-bottom:1px solid var(--border)}.brand{padding:0 5px}.side-bottom{display:none}.nav-tabs{display:flex;overflow-x:auto;gap:2px}.nav-btn{flex:1;white-space:nowrap;font-size:12px;justify-content:center;padding:10px 9px}.nav-btn svg{display:none}.workspace{margin-left:0}.topbar{height:55px;padding:0 14px}.container{padding:20px 12px 36px;gap:18px}.panel{padding:16px;gap:14px}.advanced{padding:0}.advanced-content{padding:0 16px 16px}.advanced>summary{padding:16px}.metric{padding:14px}.summary .kpi-val{font-size:23px}.grid-3{grid-template-columns:1fr}.grid-3.summary{grid-template-columns:1fr}.grid-3.summary .metric+.metric{border-left:0;border-top:1px solid var(--border)}.entry-form{grid-template-columns:repeat(2,minmax(0,1fr))}.entry-form .btn{grid-column:1/-1}.purchase-fields{grid-template-columns:1fr}h1{font-size:26px}}
+</style><script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script></head><body>  <div id="toast-stack" class="toast-stack"></div>
 
   <!-- CUSTOM CONFIRM / ACTUAL PRICE MODAL (NO BROWSER PROMPT/ALERT) -->
   <div id="modal-backdrop" class="modal-backdrop hidden">
@@ -333,7 +18,7 @@
       <p id="modal-body" style="font-size:13.5px;color:var(--text-main);line-height:1.55;"></p>
       <div id="modal-input-wrap" class="hidden">
         <label id="modal-input-lbl" class="field-lbl">Actual Amount Paid (ZMW)</label>
-        <input id="modal-input" class="input mono" type="number" min="0" step="1" />
+        <input id="modal-input" class="input mono" type="number" min="0" step="0.01" />
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
         <button id="modal-cancel-btn" type="button" class="btn">Cancel</button>
@@ -342,112 +27,12 @@
     </div>
   </div>
 
-  <!-- TOP BAR & 5-TAB NAVIGATION -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="crest">W&amp;V</div>
-        <div>
-          <div class="brand-title">Wealth &amp; Venture</div>
-          <div class="brand-sub">Personal &bull; Booxclash &bull; Tasheta Stationery</div>
-        </div>
-      </div>
-
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-        <div style="display:inline-flex;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden;">
-          <button id="btn-curr-zmw" class="btn btn-sm btn-gold" style="border:none;border-radius:0;">ZMW (K)</button>
-          <button id="btn-curr-usd" class="btn btn-sm" style="border:none;border-radius:0;">USD ($)</button>
-        </div>
-        <div style="display:inline-flex;align-items:center;gap:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:3px 8px;">
-          <span class="text-muted" style="font-size:11.5px;">$1 =</span>
-          <input id="fx-rate-input" class="mono" type="number" step="0.01" min="1" value="22.72" style="width:54px;border:none;background:transparent;font-size:12px;font-weight:600;color:var(--text-main);outline:none;" />
-          <button id="fx-save-btn" class="btn btn-sm" style="padding:2px 7px;">Set</button>
-        </div>
-        <button id="btn-export-excel" class="btn btn-sm btn-primary">Export Excel</button>
-        <button id="btn-export-json" class="btn btn-sm">Export JSON</button>
-        <label class="btn btn-sm" style="cursor:pointer;">
-          Import JSON
-          <input id="input-import-json" type="file" accept=".json" class="hidden" />
-        </label>
-        <button id="btn-reset-all" class="btn btn-sm btn-crimson">Reset</button>
-      </div>
-    </div>
-
-    <div class="tabs-bar">
-      <nav class="nav-tabs">
-        <button class="nav-btn active" data-tab="planner">1. Planner</button>
-        <button class="nav-btn" data-tab="income">2. Income</button>
-        <button class="nav-btn" data-tab="expenditure">3. Expenditure</button>
-        <button class="nav-btn" data-tab="assets">4. Assets</button>
-        <button class="nav-btn" data-tab="liabilities">5. Liabilities</button>
-      </nav>
-      <div style="font-size:12px;color:var(--text-muted);">
-        Family Reserve Floor: <strong id="top-floor-lbl" class="mono text-gold">K500</strong> &bull;
-        Family Support Cap: <strong id="top-cap-lbl" class="mono text-gold">K500/mo</strong> &bull;
-        Codex Dev: <strong id="top-codex-lbl" class="mono text-blue">$20/mo</strong>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-
-    <!-- PERSISTENT TOP KPI STRIP (ALWAYS VISIBLE ACROSS ALL 5 TABS) -->
-    <section class="grid-4">
-      <div class="card card-green">
-        <div class="kpi-label">Personal Wallet (Safe-to-Spend)</div>
-        <div id="kpi-personal-safe" class="kpi-val mono text-green">K0</div>
-        <div id="kpi-personal-sub" class="kpi-sub mono">Total K0 − K500 Family Reserve</div>
-      </div>
-      <div class="card card-blue">
-        <div class="kpi-label">Booxclash Wallet</div>
-        <div id="kpi-booxclash-val" class="kpi-val mono text-blue">K0</div>
-        <div id="kpi-booxclash-sub" class="kpi-sub mono">Codex ($20 ≈ K454/mo) protected</div>
-      </div>
-      <div class="card card-gold">
-        <div class="kpi-label">Tasheta Stationery Wallet</div>
-        <div id="kpi-tasheta-val" class="kpi-val mono text-amber">K0</div>
-        <div id="kpi-tasheta-sub" class="kpi-sub mono">Inventory &amp; shop cash</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Total Net Worth</div>
-        <div id="kpi-networth-val" class="kpi-val mono text-gold">K0</div>
-        <div id="kpi-networth-sub" class="kpi-sub mono">Assets K0 − Liabilities K0</div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 1: PLANNER (MONTHLY GOALS/ITEMS + SIMULATION SLIDERS)           -->
-    <!-- =================================================================== -->
-    <section id="tab-planner" class="tab-view" style="display:flex;flex-direction:column;gap:20px;">
-
-      <!-- SECTION A: MONTHLY PLANNER -->
-      <div class="card card-gold" style="display:flex;flex-direction:column;gap:14px;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;">
-          <div>
-            <h2 style="font-size:17px;">Monthly Planner — All Items I Plan to Achieve, Buy, or Have</h2>
-            <p class="text-muted" style="font-size:12.5px;">Add everything you plan to buy or achieve this month across <strong>Personal</strong>, <strong>Booxclash</strong>, and <strong>Tasheta Stationery</strong>. Tick an item when bought to log it straight into Expenditure.</p>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button id="btn-plan-pdf" class="btn btn-sm btn-gold">Export Plan PDF</button>
-          </div>
-        </div>
-
-        <!-- Quick-Add Presets -->
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-          <span class="text-muted" style="font-size:12px;font-weight:600;">Quick Presets:</span>
-          <button type="button" class="btn btn-sm btn-blue preset-plan-btn" data-acc="Booxclash" data-cat="Codex / ChatGPT Dev ($20)" data-desc="Codex / ChatGPT ($20) for Booxclash Android App" data-cost="454" data-note="Essential dev subscription">+ Codex $20 (Booxclash)</button>
-          <button type="button" class="btn btn-sm preset-plan-btn" data-acc="Tasheta Stationery" data-cat="Inventory / Stock Restock" data-desc="Tasheta Paper, Toner &amp; Stock Restock" data-cost="500" data-note="Fast-moving stationery stock">+ Tasheta Stock (K500)</button>
-          <button type="button" class="btn btn-sm preset-plan-btn" data-acc="Personal" data-cat="Food &amp; Groceries" data-desc="Monthly Groceries &amp; Household Food" data-cost="2000" data-note="Core household food">+ Groceries (K2,000)</button>
-          <button type="button" class="btn btn-sm preset-plan-btn" data-acc="Personal" data-cat="Family / Mum Support" data-desc="Monthly Family / Mum Support (Max K500)" data-cost="500" data-note="Capped at K500 monthly rule">+ Family Support (K500)</button>
-        </div>
-
-        <!-- Add Planned Item Form -->
-        <form id="form-plan-item" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(165px, 1fr));gap:10px;align-items:end;background:var(--bg-subtle);padding:12px;border-radius:10px;border:1px solid var(--border);">
+<aside class="sidebar"><div class="brand"><div class="mark">W</div>Wealth &amp; Venture</div><nav class="nav-tabs" aria-label="Main navigation"><button class="nav-btn active" data-tab="planner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 9h8M8 13h5"/></svg>Planner</button><button class="nav-btn" data-tab="income"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-5-5 5 5 5-5M5 4h14"/></svg>Income</button><button class="nav-btn" data-tab="expenditure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5m-5 5 5-5 5 5M5 20h14"/></svg>Expenses</button><button class="nav-btn" data-tab="assets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/></svg>Assets</button><button class="nav-btn" data-tab="liabilities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM4 10h16M8 14h4"/></svg>Debts</button></nav><div class="side-bottom">Data stored on this device.<br>Use Settings to back up.</div></aside><div class="workspace"><header class="topbar"><span class="topbar-title" id="period-label"></span><div class="tools"><div class="currency"><button id="btn-curr-zmw" class="btn btn-sm btn-gold">ZMW</button><button id="btn-curr-usd" class="btn btn-sm">USD</button></div><details class="settings"><summary class="btn">Settings</summary><div class="settings-body"><label class="field-lbl" for="fx-rate-input">Exchange rate (K per USD)</label><div class="fx"><input class="input" id="fx-rate-input" type="number" step=".01" min=".01"><button class="btn" id="fx-save-btn">Save</button></div><button class="btn" id="btn-export-excel">Export Excel</button><button class="btn" id="btn-export-json">Back up data (JSON)</button><label class="btn">Restore backup<input id="input-import-json" type="file" accept=".json" class="hidden"></label><button class="btn btn-crimson" id="btn-reset-all">Reset data</button><div class="rules">Personal reserve: <strong id="top-floor-lbl"></strong><br>Family support limit: <strong id="top-cap-lbl"></strong><br>BooxClash dev reserve: <strong id="top-codex-lbl"></strong></div></div></details></div></header><main class="container"><div class="summary"><div class="metric"><div class="kpi-label">Personal cash</div><div class="kpi-val mono" id="kpi-personal-safe">K0.00</div><div class="kpi-sub" id="kpi-personal-sub">Available after reserve</div></div><div class="metric"><div class="kpi-label">BooxClash cash</div><div class="kpi-val mono" id="kpi-booxclash-val">K0.00</div><div class="kpi-sub" id="kpi-booxclash-sub"></div></div><div class="metric"><div class="kpi-label">Tasheta cash</div><div class="kpi-val mono" id="kpi-tasheta-val">K0.00</div><div class="kpi-sub" id="kpi-tasheta-sub">Stationery account</div></div><div class="metric"><div class="kpi-label">Net worth</div><div class="kpi-val mono" id="kpi-networth-val">K0.00</div><div class="kpi-sub" id="kpi-networth-sub"></div></div></div><section id="tab-planner" class="tab-view"><h1>Planner</h1><section class="panel"><div class="section-head"><h2>Purchase plan</h2><button id="btn-plan-pdf" class="btn btn-sm">Export PDF</button></div><form id="form-plan-item" class="entry-form">
           <div>
             <label class="field-lbl">Account</label>
             <select id="plan-acc" class="select">
               <option value="Personal">Personal</option>
-              <option value="Booxclash">Booxclash</option>
+              <option value="Booxclash">BooxClash</option>
               <option value="Tasheta Stationery">Tasheta Stationery</option>
             </select>
           </div>
@@ -456,192 +41,43 @@
             <select id="plan-cat" class="select"></select>
           </div>
           <div>
-            <label class="field-lbl">Item / Goal Description</label>
+            <label class="field-lbl">Item</label>
             <input id="plan-desc" class="input" type="text" required placeholder="e.g., Laptop keyboard, Android SDK..." />
           </div>
           <div>
-            <label class="field-lbl">Planned Cost (ZMW)</label>
-            <input id="plan-cost" class="input mono" type="number" min="0" step="1" required placeholder="0" />
+            <label class="field-lbl">Budget (ZMW)</label>
+            <input id="plan-cost" class="input mono" type="number" min="0" step="0.01" required placeholder="0" />
           </div>
           <div>
-            <label class="field-lbl">Note (Optional)</label>
+            <label class="field-lbl">Note (optional)</label>
             <input id="plan-note" class="input" type="text" placeholder="Why / priority..." />
           </div>
-          <button type="submit" class="btn btn-primary" style="height:38px;">+ Add to Plan</button>
-        </form>
-
-        <!-- Summary Bar: Planned vs Available Cash per Account -->
-        <div id="planner-summary-bar" class="grid-3"></div>
-
-        <!-- Planned Items Table -->
-        <div class="table-wrap">
-          <table>
+          <button type="submit" class="btn btn-primary">Add item</button>
+        </form><div class="grid-3" id="planner-summary-bar"></div><div class="table-wrap"><table>
             <thead>
               <tr>
                 <th style="width:42px;">Done</th>
                 <th>Account</th>
                 <th>Category</th>
-                <th>Item / Monthly Goal</th>
+                <th>Item</th>
                 <th>Note</th>
                 <th style="text-align:right;">Planned</th>
-                <th style="text-align:right;">Actual Paid</th>
+                <th style="text-align:right;">Paid</th>
                 <th style="text-align:right;">Action</th>
               </tr>
             </thead>
             <tbody id="planner-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- SECTION B: INTERACTIVE SIMULATION SLIDERS & LOCK-IN ENGINE -->
-      <div class="grid-2">
-        <!-- Left: Sliders -->
-        <div class="card card-blue" style="display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-            <div>
-              <h2 style="font-size:16px;">Simulation Sliders — Test Before You Spend</h2>
-              <p class="text-muted" style="font-size:12.5px;">Slide any figure to see how it affects your <strong>K500 Family Reserve</strong>, <strong>Codex Android Dev</strong>, and debt payoff.</p>
-            </div>
-            <span id="lock-badge" class="pill pill-gold">Live</span>
-          </div>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <div style="grid-column:1 / -1;">
-              <label class="field-lbl">Test Purchase / Goal Name</label>
-              <input id="sim-item-name" class="input" type="text" placeholder="e.g., Fridge, Tasheta Bulk Paper, School Ads..." />
-            </div>
-            <div>
-              <label class="field-lbl">Paying Account</label>
-              <select id="sim-wallet" class="select">
-                <option value="Personal">Personal</option>
-                <option value="Booxclash">Booxclash</option>
-                <option value="Tasheta Stationery">Tasheta Stationery</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-lbl">Frequency</label>
-              <select id="sim-freq" class="select">
-                <option value="once">One-Time Purchase</option>
-                <option value="monthly">Monthly Recurring</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="slider-box">
-            <div class="slider-top">
-              <strong>Test Purchase Amount</strong>
-              <div style="display:flex;align-items:center;gap:4px;">
-                <span class="text-muted">K</span>
-                <input id="sim-amt-num" class="input mono" type="number" min="0" max="25000" step="50" value="0" style="width:92px;padding:4px 8px;text-align:right;font-weight:700;" />
-              </div>
-            </div>
-            <input id="sim-amt-range" type="range" min="0" max="25000" step="50" value="0" />
-          </div>
-
-          <div class="slider-box">
-            <div class="slider-top"><span>1. Personal Food &amp; Groceries</span><strong id="lbl-food" class="mono">K0</strong></div>
-            <input id="sld-food" type="range" min="0" max="5000" step="50" value="0" />
-          </div>
-
-          <div class="slider-box">
-            <div class="slider-top"><span>2. Personal Rent / Housing</span><strong id="lbl-rent" class="mono">K0</strong></div>
-            <input id="sld-rent" type="range" min="0" max="4000" step="50" value="0" />
-          </div>
-
-          <div class="slider-box">
-            <div class="slider-top"><span>3. Personal ZESCO, Water &amp; Transport</span><strong id="lbl-utils" class="mono">K0</strong></div>
-            <input id="sld-utils" type="range" min="0" max="1500" step="25" value="0" />
-          </div>
-
-          <div class="slider-box">
-            <div class="slider-top"><span>4. Family Support Monthly Budget <span class="text-gold">(Max K500)</span></span><strong id="lbl-family" class="mono">K0</strong></div>
-            <input id="sld-family" type="range" min="0" max="2000" step="50" value="0" />
-          </div>
-
-          <div class="slider-box">
-            <div class="slider-top"><span>5. Nguzu Loan Monthly Installment</span><strong id="lbl-nguzu" class="mono">K0</strong></div>
-            <input id="sld-nguzu" type="range" min="0" max="3000" step="25" value="0" />
-          </div>
-
-          <div class="slider-box">
-            <div class="slider-top"><span>6a. Booxclash Subscribed Schools (K155/teacher/term)</span><strong id="lbl-schools" class="mono text-blue">2 Schools</strong></div>
-            <input id="sld-schools" type="range" min="0" max="100" step="1" value="2" />
-          </div>
-
-          <div class="slider-box">
-            <div class="slider-top"><span>6b. Booxclash Individual Accounts (K175/term)</span><strong id="lbl-individuals" class="mono text-blue">0 Accounts</strong></div>
-            <input id="sld-individuals" type="range" min="0" max="1000" step="5" value="0" />
-          </div>
-
-          <div class="slider-box">
-            <div class="slider-top"><span>7. Tasheta Stationery Monthly Stock Reinvestment</span><strong id="lbl-tasheta" class="mono text-amber">K0</strong></div>
-            <input id="sld-tasheta" type="range" min="0" max="10000" step="100" value="0" />
-          </div>
-
-          <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
-            <button id="btn-lock-plan" type="button" class="btn btn-gold" style="flex:1;">Lock In Plan</button>
-            <button id="btn-unlock-plan" type="button" class="btn btn-crimson hidden">Unlock</button>
-          </div>
-        </div>
-
-        <!-- Right: Real-Time Domino Impact Notifier & Locked Target Tracker -->
-        <div style="display:flex;flex-direction:column;gap:16px;">
-          <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-            <h2 style="font-size:16px;">Real-Time Impact Notifier</h2>
-            <div id="verdict-banner" class="verdict verdict-safe">
-              <strong id="verdict-title" style="font-size:13.5px;">Ready to Simulate</strong>
-              <p id="verdict-body" style="font-size:13px;"></p>
-            </div>
-            <div id="impact-cards" style="display:flex;flex-direction:column;gap:8px;"></div>
-          </div>
-
-          <div class="card card-gold" style="display:flex;flex-direction:column;gap:10px;">
-            <h3 style="font-size:15px;">Locked Plan vs. Actual Expenditure</h3>
-            <div id="locked-plan-box" style="font-size:13px;color:var(--text-muted);"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 2: INCOME (RECORD ONLY INCOME ACROSS ALL 3 ACCOUNTS)            -->
-    <!-- =================================================================== -->
-    <section id="tab-income" class="tab-view hidden" style="display:flex;flex-direction:column;gap:20px;">
-      <div class="grid-3">
-        <div class="card card-green">
-          <div class="kpi-label">Personal Total Income</div>
-          <div id="inc-kpi-personal" class="kpi-val mono text-green">K0</div>
-          <div class="kpi-sub">Salary, Karen/Wife, IDs &amp; Receivables</div>
-        </div>
-        <div class="card card-blue">
-          <div class="kpi-label">Booxclash Total Income</div>
-          <div id="inc-kpi-booxclash" class="kpi-val mono text-blue">K0</div>
-          <div class="kpi-sub">School subscriptions &amp; Android app fees</div>
-        </div>
-        <div class="card card-gold">
-          <div class="kpi-label">Tasheta Stationery Total Income</div>
-          <div id="inc-kpi-tasheta" class="kpi-val mono text-amber">K0</div>
-          <div class="kpi-sub">Retail sales, bulk orders &amp; printing</div>
-        </div>
-      </div>
-
-      <div class="card card-green" style="display:flex;flex-direction:column;gap:12px;">
-        <div>
-          <h2 style="font-size:16px;">Record Income (+ Money In Only)</h2>
-          <p class="text-muted" style="font-size:12.5px;">Log every kwacha earned in <strong>Personal</strong>, <strong>Booxclash</strong>, or <strong>Tasheta Stationery</strong>.</p>
-        </div>
-
-        <form id="form-income" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:10px;align-items:end;">
+          </table></div></section><section class="panel"><div class="section-head"><h2>Can I afford it?</h2></div><div class="purchase-fields"><div><label class="field-lbl" for="sim-item-name">Purchase (optional)</label><input id="sim-item-name" class="input" placeholder="e.g. Laptop keyboard"></div><div><label class="field-lbl" for="sim-wallet">Account</label><select id="sim-wallet" class="select"><option>Personal</option><option value="Booxclash">BooxClash</option><option>Tasheta Stationery</option></select></div><div><label class="field-lbl" for="sim-amt-num">Cost (ZMW)</label><input id="sim-amt-num" class="input mono" type="number" min="0" step=".01" placeholder="0"></div></div><div id="verdict-banner" class="verdict"><strong id="verdict-title"></strong><p id="verdict-body"></p></div></section><details class="panel advanced"><summary>Monthly budget &amp; revenue forecast</summary><div class="advanced-content"><h3>Personal budget (ZMW per month)</h3><div class="budget-grid"><label class="budget-field" for="sld-food">Food<input id="sld-food" type="number" min="0" step="0.01" class="input mono" value="0"></label><label class="budget-field" for="sld-rent">Rent<input id="sld-rent" type="number" min="0" step="0.01" class="input mono" value="0"></label><label class="budget-field" for="sld-utils">Utilities & transport<input id="sld-utils" type="number" min="0" step="0.01" class="input mono" value="0"></label><label class="budget-field" for="sld-family">Family support<input id="sld-family" type="number" min="0" step="0.01" class="input mono" value="0"></label><label class="budget-field" for="sld-nguzu">Nguzu payment<input id="sld-nguzu" type="number" min="0" step="0.01" class="input mono" value="0"></label></div><h3>BooxClash forecast</h3><div class="budget-grid"><label class="budget-field" for="sld-schools">Paying schools<input id="sld-schools" type="number" min="0" step="1" class="input mono" value="0"></label><label class="budget-field" for="sld-teachers">Teachers per school<input id="sld-teachers" type="number" min="0" step="1" class="input mono" value="0"></label><label class="budget-field" for="sld-individuals">Individual teachers<input id="sld-individuals" type="number" min="0" step="1" class="input mono" value="0"></label></div><h3>Tasheta budget</h3><div class="budget-grid"><label class="budget-field" for="sld-tasheta">Stock reinvestment (ZMW)<input id="sld-tasheta" type="number" min="0" step="0.01" class="input mono" value="0"></label></div><div id="impact-cards"></div><div class="section-head"><h3>Budget vs actual <span id="lock-badge" class="muted-small"></span></h3><div class="filters"><button id="btn-lock-plan" class="btn btn-primary">Save monthly budget</button><button id="btn-unlock-plan" class="btn btn-sm hidden">Clear saved budget</button></div></div><div id="locked-plan-box"></div></div></details></section><section id="tab-income" class="tab-view hidden"><h1>Income</h1><div class="summary grid-3" aria-label="All-time income totals"><div class="metric"><div class="kpi-label">Personal · all time</div><div class="kpi-val mono" id="inc-kpi-personal">K0.00</div></div><div class="metric"><div class="kpi-label">BooxClash · all time</div><div class="kpi-val mono" id="inc-kpi-booxclash">K0.00</div></div><div class="metric"><div class="kpi-label">Tasheta · all time</div><div class="kpi-val mono" id="inc-kpi-tasheta">K0.00</div></div></div><section class="panel"><div class="section-head"><h2>Record income</h2></div><form id="form-income" class="entry-form">
           <div>
             <label class="field-lbl">Account</label>
             <select id="inc-ledger" class="select">
               <option value="Personal">Personal</option>
-              <option value="Booxclash">Booxclash</option>
+              <option value="Booxclash">BooxClash</option>
               <option value="Tasheta Stationery">Tasheta Stationery</option>
             </select>
           </div>
           <div>
-            <label class="field-lbl">Income Category</label>
+            <label class="field-lbl">Category</label>
             <select id="inc-category" class="select"></select>
           </div>
           <div>
@@ -656,81 +92,23 @@
             <label class="field-lbl">Description</label>
             <input id="inc-desc" class="input" type="text" required placeholder="e.g., Grade 7 IDs, Term 1 School Fee..." />
           </div>
-          <button type="submit" class="btn btn-primary" style="height:38px;">+ Save Income</button>
-        </form>
-      </div>
-
-      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-          <h3 style="font-size:15px;">Income Ledger</h3>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button class="btn btn-sm btn-gold inc-flt-btn" data-flt="ALL">All</button>
-            <button class="btn btn-sm inc-flt-btn" data-flt="Personal">Personal</button>
-            <button class="btn btn-sm inc-flt-btn" data-flt="Booxclash">Booxclash</button>
-            <button class="btn btn-sm inc-flt-btn" data-flt="Tasheta Stationery">Tasheta</button>
-            <button id="btn-inc-csv" class="btn btn-sm">Export CSV</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
+          <button type="submit" class="btn btn-primary">Add income</button>
+        </form></section><section class="panel"><div class="section-head"><h2>Income history</h2><div class="filters"><button class="btn btn-sm inc-flt-btn btn-gold" data-flt="ALL">All</button><button class="btn btn-sm inc-flt-btn" data-flt="Personal">Personal</button><button class="btn btn-sm inc-flt-btn" data-flt="Booxclash">BooxClash</button><button class="btn btn-sm inc-flt-btn" data-flt="Tasheta Stationery">Tasheta</button><button class="btn btn-sm" id="btn-inc-csv">CSV</button></div></div><div class="table-wrap"><table>
             <thead>
               <tr><th>Date</th><th>Account</th><th>Category</th><th>Description</th><th style="text-align:right;">Amount</th><th style="text-align:right;">Action</th></tr>
             </thead>
             <tbody id="income-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 3: EXPENDITURE (DAILY SPENDING ACROSS ALL 3 ACCOUNTS)           -->
-    <!-- =================================================================== -->
-    <section id="tab-expenditure" class="tab-view hidden" style="display:flex;flex-direction:column;gap:20px;">
-      <div class="grid-3">
-        <div class="card card-crimson">
-          <div class="kpi-label">Personal Expenditure</div>
-          <div id="exp-kpi-personal" class="kpi-val mono text-crimson">K0</div>
-          <div id="exp-family-cap-status" class="kpi-sub mono">Family Support: K0 / K500 cap</div>
-        </div>
-        <div class="card card-blue">
-          <div class="kpi-label">Booxclash Expenditure</div>
-          <div id="exp-kpi-booxclash" class="kpi-val mono text-blue">K0</div>
-          <div class="kpi-sub">Codex ($20/mo), Cloud &amp; Android SDK</div>
-        </div>
-        <div class="card card-gold">
-          <div class="kpi-label">Tasheta Stationery Expenditure</div>
-          <div id="exp-kpi-tasheta" class="kpi-val mono text-amber">K0</div>
-          <div class="kpi-sub">Stock restock, paper, toner &amp; shop bills</div>
-        </div>
-      </div>
-
-      <div class="card card-crimson" style="display:flex;flex-direction:column;gap:12px;">
-        <div>
-          <h2 style="font-size:16px;">Record Daily Expenditure (- Money Out)</h2>
-          <p class="text-muted" style="font-size:12.5px;">Log what you spend on a daily basis. Alerts automatically if Family Support exceeds <strong>K500/mo</strong> or dips into your <strong>K500 Family Reserve</strong>.</p>
-        </div>
-
-        <!-- 1-Click Daily Expense Presets -->
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-          <span class="text-muted" style="font-size:12px;font-weight:600;">Quick Fill:</span>
-          <button type="button" class="btn btn-sm quick-exp-btn" data-acc="Personal" data-cat="Food &amp; Groceries" data-desc="Daily Food / Groceries" data-amt="">Food / Groceries</button>
-          <button type="button" class="btn btn-sm quick-exp-btn" data-acc="Personal" data-cat="ZESCO / Water / Transport" data-desc="Transport / ZESCO / Water" data-amt="">Transport / ZESCO</button>
-          <button type="button" class="btn btn-sm quick-exp-btn" data-acc="Personal" data-cat="Family / Mum Support" data-desc="Family / Mum Support" data-amt="">Family Support (Max K500)</button>
-          <button type="button" class="btn btn-sm btn-blue quick-exp-btn" data-acc="Booxclash" data-cat="Codex / ChatGPT Dev ($20)" data-desc="Codex / ChatGPT ($20) Android Dev" data-amt="454">Codex / ChatGPT ($20)</button>
-          <button type="button" class="btn btn-sm quick-exp-btn" data-acc="Tasheta Stationery" data-cat="Paper / Toner / Consumables" data-desc="Tasheta Paper / Toner Restock" data-amt="">Tasheta Stock / Toner</button>
-        </div>
-
-        <form id="form-expense" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:10px;align-items:end;">
+          </table></div></section></section><section id="tab-expenditure" class="tab-view hidden"><h1>Expenses</h1><div class="summary grid-3" aria-label="All-time expense totals"><div class="metric"><div class="kpi-label">Personal · all time</div><div class="kpi-val mono" id="exp-kpi-personal">K0.00</div><div class="kpi-sub" id="exp-family-cap-status"></div></div><div class="metric"><div class="kpi-label">BooxClash · all time</div><div class="kpi-val mono" id="exp-kpi-booxclash">K0.00</div></div><div class="metric"><div class="kpi-label">Tasheta · all time</div><div class="kpi-val mono" id="exp-kpi-tasheta">K0.00</div></div></div><section class="panel"><div class="section-head"><h2>Record expense</h2></div><form id="form-expense" class="entry-form">
           <div>
             <label class="field-lbl">Account</label>
             <select id="exp-ledger" class="select">
               <option value="Personal">Personal</option>
-              <option value="Booxclash">Booxclash</option>
+              <option value="Booxclash">BooxClash</option>
               <option value="Tasheta Stationery">Tasheta Stationery</option>
             </select>
           </div>
           <div>
-            <label class="field-lbl">Expense Category</label>
+            <label class="field-lbl">Category</label>
             <select id="exp-category" class="select"></select>
           </div>
           <div>
@@ -745,71 +123,21 @@
             <label class="field-lbl">Description</label>
             <input id="exp-desc" class="input" type="text" required placeholder="e.g., Mealie meal, Toner, Bus fare..." />
           </div>
-          <button type="submit" class="btn btn-crimson" style="height:38px;">- Save Expense</button>
-        </form>
-      </div>
-
-      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-          <h3 style="font-size:15px;">Daily Expenditure Ledger</h3>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button class="btn btn-sm btn-gold exp-flt-btn" data-flt="ALL">All</button>
-            <button class="btn btn-sm exp-flt-btn" data-flt="Personal">Personal</button>
-            <button class="btn btn-sm exp-flt-btn" data-flt="Booxclash">Booxclash</button>
-            <button class="btn btn-sm exp-flt-btn" data-flt="Tasheta Stationery">Tasheta</button>
-            <button id="btn-exp-csv" class="btn btn-sm">Export CSV</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
+          <button type="submit" class="btn btn-primary">Add expense</button>
+        </form></section><section class="panel"><div class="section-head"><h2>Expenses history</h2><div class="filters"><button class="btn btn-sm exp-flt-btn btn-gold" data-flt="ALL">All</button><button class="btn btn-sm exp-flt-btn" data-flt="Personal">Personal</button><button class="btn btn-sm exp-flt-btn" data-flt="Booxclash">BooxClash</button><button class="btn btn-sm exp-flt-btn" data-flt="Tasheta Stationery">Tasheta</button><button class="btn btn-sm" id="btn-exp-csv">CSV</button></div></div><div class="table-wrap"><table>
             <thead>
               <tr><th>Date</th><th>Account</th><th>Category</th><th>Description</th><th style="text-align:right;">Amount</th><th style="text-align:right;">Action</th></tr>
             </thead>
             <tbody id="expense-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 4: ASSETS (WHAT I OWN & MONEY OWED TO ME)                       -->
-    <!-- =================================================================== -->
-    <section id="tab-assets" class="tab-view hidden" style="display:flex;flex-direction:column;gap:20px;">
-      <div class="helper-box">
-        <strong style="color:var(--gold);">What to Record in Assets (Things That Put Money in Your Pocket or Hold Cash Value):</strong>
-        <ul style="padding-left:18px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px;">
-          <li><strong>1. Live Cash Wallets (Auto-Synced below):</strong> Your current cash in Personal, Booxclash, and Tasheta Stationery.</li>
-          <li><strong>2. Receivables (Money Owed to You):</strong> School owed payment (K1,250), Grade 7 Student IDs (K1,500), Mr. Namakando (K500), or unpaid school invoices. Click <strong>Collect Cash</strong> when paid to move it into Income.</li>
-          <li><strong>3. Tasheta Stationery Stock &amp; Equipment:</strong> Unsold paper reams, toner/cartilage, printers, binding machines, and shop display stock.</li>
-          <li><strong>4. Booxclash Software IP &amp; Cloud Credits:</strong> Your Booxclash web/Android codebase value and $300 Google Cloud credits (~K6,816).</li>
-          <li><strong>5. Personal Savings &amp; Equipment:</strong> Your laptop, emergency savings buffer, or land/unit trust investments.</li>
-        </ul>
-      </div>
-
-      <!-- Auto-Synced Wallets -->
-      <div class="card card-green" style="display:flex;flex-direction:column;gap:10px;">
-        <h3 style="font-size:15px;">1. Live Cash Wallets (Auto-Synced from Income − Expenditure)</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Wallet Account</th><th>Protection Rule</th><th style="text-align:right;">Current Cash</th></tr></thead>
+          </table></div></section></section><section id="tab-assets" class="tab-view hidden"><h1>Assets</h1><section class="panel"><div class="section-head"><h2>Cash balances</h2></div><div class="table-wrap"><table>
+            <thead><tr><th>Wallet Account</th><th>Reserve / purpose</th><th style="text-align:right;">Current Cash</th></tr></thead>
             <tbody id="asset-wallets-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Recorded Assets & Receivables -->
-      <div class="card card-gold" style="display:flex;flex-direction:column;gap:12px;">
-        <div>
-          <h3 style="font-size:15px;">2. Recorded Assets, Stock, Equipment &amp; Receivables</h3>
-          <p class="text-muted" style="font-size:12.5px;">Add receivables, Tasheta inventory, equipment, or Booxclash IP below.</p>
-        </div>
-
-        <form id="form-add-asset" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:10px;align-items:end;background:var(--bg-subtle);padding:12px;border-radius:10px;border:1px solid var(--border);">
+          </table></div></section><section class="panel"><div class="section-head"><h2>Other assets</h2></div><form id="form-add-asset" class="entry-form">
           <div>
             <label class="field-lbl">Account</label>
             <select id="asset-acc" class="select">
               <option value="Personal">Personal</option>
-              <option value="Booxclash">Booxclash</option>
+              <option value="Booxclash">BooxClash</option>
               <option value="Tasheta Stationery">Tasheta Stationery</option>
             </select>
           </div>
@@ -819,7 +147,7 @@
               <option value="Receivable">Receivable (Money Owed to Me)</option>
               <option value="Inventory / Stock">Inventory / Shop Stock</option>
               <option value="Equipment / Hardware">Equipment / Laptop / Printer</option>
-              <option value="Software IP / Credits">Software IP / Cloud Credits</option>
+              <option value="Software IP / Credits">Software IP / Credits (non-cash)</option>
               <option value="Savings / Investment">Savings / Investment</option>
             </select>
           </div>
@@ -829,46 +157,18 @@
           </div>
           <div>
             <label class="field-lbl">Current Value (ZMW)</label>
-            <input id="asset-val" class="input mono" type="number" min="0" step="1" required placeholder="0" />
+            <input id="asset-val" class="input mono" type="number" min="0" step="0.01" required placeholder="0" />
           </div>
-          <button type="submit" class="btn btn-primary" style="height:38px;">+ Add Asset</button>
-        </form>
-
-        <div class="table-wrap">
-          <table>
+          <button type="submit" class="btn btn-primary">Add asset</button>
+        </form><div class="table-wrap"><table>
             <thead><tr><th>Account</th><th>Type</th><th>Asset Name</th><th style="text-align:right;">Value</th><th style="text-align:right;">Action</th></tr></thead>
             <tbody id="assets-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- TAB 5: LIABILITIES (DEBTS & OBLIGATIONS I OWE)                      -->
-    <!-- =================================================================== -->
-    <section id="tab-liabilities" class="tab-view hidden" style="display:flex;flex-direction:column;gap:20px;">
-      <div class="helper-box">
-        <strong style="color:var(--crimson);">What to Record in Liabilities (Money You Owe Others):</strong>
-        <ul style="padding-left:18px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px;">
-          <li><strong>1. Short-Term Mobile &amp; Informal Loans:</strong> Fikiliza (K110), Konza (K118), Mr. Mpundu Davies (K150), Kulaplus (K199), Kastarta (K266), Wamaka (K364), Kwacha Credit (K400), Zam Money (K480).</li>
-          <li><strong>2. Installment Loans:</strong> Nguzu Loan (K2,025 balance) or any agreed installment plan.</li>
-          <li><strong>3. Bank &amp; Payroll Loans:</strong> Remaining principal on your Bank Loan (K4,461/mo deduction), Zamloan – BIU Capital (K1,985.31/mo), and BIU Capital Limited (K1,345.27/mo).</li>
-          <li><strong>4. Business Supplier Bills:</strong> Any stationery stock taken on credit for Tasheta or unpaid server/contractor bills for Booxclash.</li>
-        </ul>
-      </div>
-
-      <div class="card card-crimson" style="display:flex;flex-direction:column;gap:12px;">
-        <div>
-          <h2 style="font-size:16px;">Debts &amp; Liabilities Tracker</h2>
-          <p class="text-muted" style="font-size:12.5px;">Click <strong>Pay &amp; Log</strong> when you make a payment—it reduces the debt balance and automatically records the expense in <strong>Expenditure</strong>.</p>
-        </div>
-
-        <form id="form-add-liab" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(165px, 1fr));gap:10px;align-items:end;background:var(--bg-subtle);padding:12px;border-radius:10px;border:1px solid var(--border);">
+          </table></div></section></section><section id="tab-liabilities" class="tab-view hidden"><h1>Debts</h1><section class="panel"><div class="section-head"><h2>Money owed</h2></div><form id="form-add-liab" class="entry-form">
           <div>
             <label class="field-lbl">Account</label>
             <select id="liab-acc" class="select">
               <option value="Personal">Personal</option>
-              <option value="Booxclash">Booxclash</option>
+              <option value="Booxclash">BooxClash</option>
               <option value="Tasheta Stationery">Tasheta Stationery</option>
             </select>
           </div>
@@ -886,44 +186,33 @@
             <input id="liab-name" class="input" type="text" required placeholder="e.g., Nguzu Loan, Fikiliza..." />
           </div>
           <div>
-            <label class="field-lbl">Total Owed (ZMW)</label>
-            <input id="liab-bal" class="input mono" type="number" min="0" step="1" required placeholder="0" />
+            <label class="field-lbl">Balance owed (ZMW)</label>
+            <input id="liab-bal" class="input mono" type="number" min="0" step="0.01" required placeholder="0" />
           </div>
           <div>
-            <label class="field-lbl">Monthly Payment (ZMW)</label>
-            <input id="liab-step" class="input mono" type="number" min="0" step="1" required placeholder="0" />
+            <label class="field-lbl">Monthly payment (ZMW)</label>
+            <input id="liab-step" class="input mono" type="number" min="0" step="0.01" required placeholder="0" />
           </div>
-          <button type="submit" class="btn btn-crimson" style="height:38px;">+ Add Debt</button>
-        </form>
-
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Account</th><th>Type</th><th>Creditor</th><th style="text-align:right;">Monthly Step</th><th style="text-align:right;">Balance Owed</th><th style="text-align:right;">Action</th></tr></thead>
+          <button type="submit" class="btn btn-primary">Add debt</button>
+        </form><div class="table-wrap"><table>
+            <thead><tr><th>Account</th><th>Type</th><th>Creditor</th><th style="text-align:right;">Monthly payment</th><th style="text-align:right;">Balance Owed</th><th style="text-align:right;">Action</th></tr></thead>
             <tbody id="liabilities-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <script>
-    (function () {
+          </table></div></section></section></main></div><script>(function () {
       const STORAGE_KEY = 'wealth_venture_5tab_v4';
-      const TODAY = new Date().toISOString().slice(0, 10);
+      const TODAY = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0, 10);
 
       const CATEGORIES = {
         Personal: {
           income: ['Salary Take-Home', 'Wife / Karen Contribution', 'Grade 7 IDs / Side Work', 'Receivables Collected', 'Other Personal Income'],
-          expense: ['Food & Groceries', 'Rent / Housing', 'ZESCO / Water / Transport', 'Debt Repayment', 'Family / Mum Support', 'Medical / Health', 'Personal / Equipment']
+          expense: ['Food & Groceries', 'Rent / Housing', 'ZESCO / Water / Transport', 'Debt Repayment', 'Family / Mum Support', 'Medical / Health', 'Personal / Equipment', 'School / Childcare', 'Other Personal Expense']
         },
         Booxclash: {
-          income: ['School Subscriptions', 'Individual Teacher Accounts', 'Android App Fees', 'Cloud Grants / Credits'],
-          expense: ['Codex / ChatGPT Dev ($20)', 'Cloud / Server / API', 'Android Play Console / SDK', 'Marketing & School Demos']
+          income: ['School Subscriptions', 'Individual Teacher Accounts', 'Android App Fees', 'Cash Grants'],
+          expense: ['Codex / ChatGPT Dev ($20)', 'Cloud / Server / API', 'Android Play Console / SDK', 'Marketing & School Demos', 'Other Business Expense']
         },
         'Tasheta Stationery': {
           income: ['Retail Stationery Sales', 'Bulk School Orders', 'Printing / Binding / IDs', 'Other Shop Sales'],
-          expense: ['Inventory / Stock Restock', 'Paper / Toner / Consumables', 'Shop Transport', 'Shop Utilities']
+          expense: ['Inventory / Stock Restock', 'Paper / Toner / Consumables', 'Shop Transport', 'Shop Utilities', 'Shop Rent', 'Other Shop Expense']
         }
       };
 
@@ -987,9 +276,9 @@
         const rate = Number(state.fxRate) || 22.72;
         if (state.currency === 'USD') {
           const val = zmw / rate;
-          return `${val < 0 ? '-' : ''}$${Math.abs(val).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+          return `${val < 0 ? '-' : ''}$${Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         }
-        return `${zmw < 0 ? '-' : ''}K${Math.abs(Math.round(zmw)).toLocaleString('en-US')}`;
+        return `${zmw < 0 ? '-' : ''}K${Math.abs(zmw).toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2})}`;
       }
 
       function fmtSigned(zmw) {
@@ -1077,12 +366,12 @@
         const floor = Number(state.familyReserveFloor) || 500;
         const cap = Number(state.familyMonthlyCap) || 500;
         const codexZmw = Math.round((Number(state.codexEssentialUsd) || 20) * (Number(state.fxRate) || 22.72));
-        const safePersonalSpend = wallets.Personal.net - floor;
+        const safePersonalSpend = Math.max(0, wallets.Personal.net - floor);
 
         const walletCashTotal = Math.max(0, wallets.Personal.net) + Math.max(0, wallets.Booxclash.net) + Math.max(0, wallets['Tasheta Stationery'].net);
         const recordedAssetsTotal = state.assets.reduce((s, a) => s + (Number(a.value) || 0), 0);
         const totalAssets = walletCashTotal + recordedAssetsTotal;
-        const totalLiabilities = state.liabilities.reduce((s, l) => s + (Number(l.balance) || 0), 0);
+        const totalLiabilities = state.liabilities.reduce((s, l) => s + (Number(l.balance) || 0), 0) + Object.values(wallets).reduce((s,w)=>s+Math.max(0,-w.net),0);
         const nguzuItem = state.liabilities.find(l => /nguzu/i.test(l.name)) || { balance: 0, monthly: 0 };
 
         return {
@@ -1128,7 +417,7 @@
         if (warnings.length > 0) {
           const res = await openModal({
             title: 'Reserve & Threshold Alert',
-            pill: 'Protection Rule',
+            pill: 'Reserve / purpose',
             body: warnings.join('<br><br>') + '<br><br>Do you still want to save this expenditure?',
             okText: 'Save Anyway',
             okClass: 'btn-crimson'
@@ -1166,7 +455,7 @@
           const items = state.planItems.filter(p => p.account === acc);
           const plannedTotal = items.reduce((s, p) => s + (Number(p.plannedCost) || 0), 0);
           const pendingTotal = items.filter(p => !p.done).reduce((s, p) => s + (Number(p.plannedCost) || 0), 0);
-          const avail = acc === 'Personal' ? m.safePersonalSpend : m.wallets[acc].net;
+          const avail = acc === 'Personal' ? m.safePersonalSpend : Math.max(0, m.wallets[acc].net - (acc === 'Booxclash' ? m.codexZmw : 0));
           const short = pendingTotal > avail;
           return `
             <div class="slider-box" style="background:var(--bg-card);">
@@ -1184,7 +473,7 @@
 
         const tbody = document.getElementById('planner-tbody');
         if (state.planItems.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;padding:18px;">No planned items yet. Use the Quick Presets or form above to add what you plan to achieve or buy this month.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" class="text-muted" style="text-align:center;padding:18px;">No items planned.</td></tr>`;
         } else {
           tbody.innerHTML = state.planItems.map(p => `
             <tr>
@@ -1219,7 +508,7 @@
                 okClass: 'btn-primary'
               });
               if (!res.accepted) return;
-              const actual = Math.max(0, Math.round(Number(res.value) || 0));
+              const actual = Math.max(0, Math.round((Number(res.value) || 0)*100)/100);
               const tx = {
                 id: 'tx_' + Date.now(),
                 date: TODAY,
@@ -1261,126 +550,31 @@
       }
 
       function renderSimulator(m) {
-        const s = state.sim;
-        document.getElementById('sim-item-name').value = s.itemName;
-        document.getElementById('sim-wallet').value = s.wallet;
-        document.getElementById('sim-freq').value = s.freq;
-        document.getElementById('sim-amt-num').value = s.amount;
-        document.getElementById('sim-amt-range').value = s.amount;
-
-        document.getElementById('sld-food').value = s.food;
-        document.getElementById('lbl-food').textContent = fmt(s.food);
-        document.getElementById('sld-rent').value = s.rent;
-        document.getElementById('lbl-rent').textContent = fmt(s.rent);
-        document.getElementById('sld-utils').value = s.utils;
-        document.getElementById('lbl-utils').textContent = fmt(s.utils);
-        document.getElementById('sld-family').value = s.family;
-        document.getElementById('lbl-family').textContent = fmt(s.family);
-        document.getElementById('lbl-family').className = `mono ${s.family > m.cap ? 'text-crimson' : 'text-green'}`;
-        document.getElementById('sld-nguzu').value = s.nguzu;
-        document.getElementById('lbl-nguzu').textContent = fmt(s.nguzu);
-        document.getElementById('sld-schools').value = s.schools;
-        document.getElementById('lbl-schools').textContent = `${s.schools} Schools`;
-        document.getElementById('sld-individuals').value = s.individuals;
-        document.getElementById('lbl-individuals').textContent = `${s.individuals} Accounts`;
-        document.getElementById('sld-tasheta').value = s.tashetaReinvest;
-        document.getElementById('lbl-tasheta').textContent = fmt(s.tashetaReinvest);
-
-        const walletBefore = m.wallets[s.wallet] ? m.wallets[s.wallet].net : 0;
-        const walletAfter = walletBefore - s.amount;
-        const breachesFloor = s.wallet === 'Personal' && walletAfter < m.floor;
-        const familyOverCap = s.family > m.cap;
-        const breachesCodex = s.wallet === 'Booxclash' && walletAfter < m.codexZmw;
-        const nguzuMonths = m.nguzuBalance <= 0 ? 0 : (s.nguzu > 0 ? Math.ceil(m.nguzuBalance / s.nguzu) : 99);
-
-        const bxTermRev = s.schools * s.teachersPerSchool * SCHOOL_RATE + s.individuals * INDIVIDUAL_RATE;
-        const bxMonthlyGross = Math.round(bxTermRev / MONTHS_PER_TERM);
-        const bxMonthlyNet = bxMonthlyGross - m.codexZmw;
-
-        const banner = document.getElementById('verdict-banner');
-        const vTitle = document.getElementById('verdict-title');
-        const vBody = document.getElementById('verdict-body');
-        const label = s.itemName.trim() || 'This Decision';
-
-        if (walletAfter < 0 || breachesFloor) {
-          banner.className = 'verdict verdict-block';
-          vTitle.textContent = `DANGER — Protects Your ${fmt(m.floor)} Family Reserve`;
-          vBody.textContent = walletAfter < 0
-            ? `${label} (${fmt(s.amount)}) leaves ${s.wallet} at ${fmt(walletAfter)}. Wait for incoming cash before spending.`
-            : `${label} (${fmt(s.amount)}) drops Personal cash to ${fmt(walletAfter)}, breaking your untouchable ${fmt(m.floor)} Family Reserve. You have ${fmt(Math.max(0, m.safePersonalSpend))} safe to spend.`;
-        } else if (familyOverCap || breachesCodex) {
-          banner.className = 'verdict verdict-warn';
-          vTitle.textContent = 'CAUTION — Threshold or Dev Reserve Alert';
-          vBody.textContent = familyOverCap
-            ? `Your Family Support slider is at ${fmt(s.family)}/mo, which exceeds your ${fmt(m.cap)} monthly threshold.`
-            : `Booxclash drops to ${fmt(walletAfter)}, leaving less than 1 month of Codex ($${state.codexEssentialUsd} ≈ ${fmt(m.codexZmw)}) for Android app development.`;
-        } else {
-          banner.className = 'verdict verdict-safe';
-          vTitle.textContent = 'SAFE — Reserves & Booxclash Android Dev Protected';
-          vBody.textContent = s.amount > 0
-            ? `${label} (${fmt(s.amount)}) leaves ${fmt(walletAfter)} in ${s.wallet}. Your ${fmt(m.floor)} Family Reserve and Codex ($${state.codexEssentialUsd}/mo) stay intact.`
-            : `All rules healthy: ${fmt(m.floor)} Family Reserve protected, Family Support capped at ${fmt(s.family)}/mo, and Codex ($${state.codexEssentialUsd}/mo) active.`;
-        }
-
-        const cards = [
-          {
-            cls: breachesFloor || walletAfter < 0 ? 'block' : (familyOverCap ? 'warn' : ''),
-            title: '1. Family Reserve & Threshold Rule',
-            text: `Personal balance moves from <strong>${fmt(walletBefore)}</strong> to <strong>${fmt(walletAfter)}</strong> (Floor: <strong>${fmt(m.floor)}</strong>). Monthly Family Support slider: <strong>${fmt(s.family)} / ${fmt(m.cap)}</strong>.`
-          },
-          {
-            cls: breachesCodex ? 'warn' : '',
-            title: '2. Booxclash Android App & Codex ($20/mo)',
-            text: `Codex dev tool (<strong>${fmt(m.codexZmw)}/mo</strong>) stays funded to ship the Android app. At <strong>${s.schools} schools</strong> + <strong>${s.individuals} individual accounts</strong>, Booxclash generates <strong>${fmt(bxMonthlyGross)}/mo</strong> (${fmtSigned(bxMonthlyNet)}/mo net of Codex).`
-          },
-          {
-            cls: m.nguzuBalance > 0 && s.nguzu === 0 ? 'block' : '',
-            title: '3. Tasheta Reinvestment & Debt Payoff',
-            text: `Tasheta reinvests <strong>${fmt(s.tashetaReinvest)}/mo</strong> into shop stock. ${m.nguzuBalance > 0 ? (s.nguzu > 0 ? `Nguzu Loan (${fmt(m.nguzuBalance)}) finishes in <strong>${nguzuMonths} month(s)</strong>.` : 'Warning: Nguzu installment is K0.') : 'No Nguzu loan balance owed.'}`
-          }
-        ];
-
-        document.getElementById('impact-cards').innerHTML = cards.map(c => `
-          <div class="impact-item ${c.cls}">
-            <strong>${c.title}:</strong> <span class="text-muted">${c.text}</span>
-          </div>
-        `).join('');
-
-        // Locked Plan vs Actual Expenditure
-        const lockBadge = document.getElementById('lock-badge');
-        const unlockBtn = document.getElementById('btn-unlock-plan');
-        const lockBox = document.getElementById('locked-plan-box');
-        if (!state.lockedPlan) {
-          lockBadge.textContent = 'Live';
-          unlockBtn.classList.add('hidden');
-          lockBox.innerHTML = 'Click <strong>Lock In Plan</strong> to freeze your slider limits and track actual spending against them.';
-        } else {
-          const lp = state.lockedPlan;
-          lockBadge.textContent = 'Locked';
-          unlockBtn.classList.remove('hidden');
-          const actualByCat = {};
-          state.transactions.filter(t => t.ledger === 'Personal' && t.type === 'expense').forEach(t => {
-            actualByCat[t.category] = (actualByCat[t.category] || 0) + (Number(t.amountZmw) || 0);
-          });
-          const rules = [
-            { name: 'Food & Groceries', limit: lp.food, spent: actualByCat['Food & Groceries'] || 0 },
-            { name: 'Rent / Housing', limit: lp.rent, spent: actualByCat['Rent / Housing'] || 0 },
-            { name: 'Utilities & Transport', limit: lp.utils, spent: actualByCat['ZESCO / Water / Transport'] || 0 },
-            { name: 'Family Support (Max K500)', limit: lp.family, spent: m.familySupportThisMonth }
-          ];
-          lockBox.innerHTML = `
-            <div style="margin-bottom:8px;">Locked on <strong>${esc(lp.lockedAt)}</strong>:</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              ${rules.map(r => {
-                const over = r.spent > r.limit;
-                return `<div style="background:var(--bg-subtle);padding:8px 10px;border-radius:8px;border:1px solid var(--border);display:flex;justify-content:space-between;">
-                  <span>${r.name}</span>
-                  <strong class="mono ${over ? 'text-crimson' : 'text-green'}">${fmt(r.spent)} / ${fmt(r.limit)}</strong>
-                </div>`;
-              }).join('')}
-            </div>
-          `;
-        }
+        const s=state.sim;
+        const fields={'sim-item-name':'itemName','sim-wallet':'wallet','sim-amt-num':'amount','sld-food':'food','sld-rent':'rent','sld-utils':'utils','sld-family':'family','sld-nguzu':'nguzu','sld-schools':'schools','sld-teachers':'teachersPerSchool','sld-individuals':'individuals','sld-tasheta':'tashetaReinvest'};
+        Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id); if(document.activeElement!==el) el.value=s[key];});
+        const before=m.wallets[s.wallet]?.net||0;
+        const reserve=s.wallet==='Personal'?m.floor:s.wallet==='Booxclash'?m.codexZmw:0;
+        const after=before-s.amount;
+        const available=Math.max(0,before-reserve);
+        const banner=document.getElementById('verdict-banner');
+        const title=document.getElementById('verdict-title');
+        const body=document.getElementById('verdict-body');
+        if(!s.amount){banner.className='verdict verdict-safe';title.textContent='Available to spend: '+fmt(available);body.textContent=reserve?'Cash after keeping '+fmt(reserve)+' in reserve.':'Based on recorded cash.';}
+        else {const ok=after>=reserve;banner.className='verdict '+(ok?'verdict-safe':'verdict-block');title.textContent=ok?'Within available cash':'Not enough available cash';body.textContent='Cash after purchase: '+fmt(after)+'. '+(ok?'': 'Short by '+fmt(reserve-after)+'. ')+(reserve?'Reserve: '+fmt(reserve)+'.':'');}
+        const personalBudget=s.food+s.rent+s.utils+s.family+s.nguzu;
+        const term=s.schools*s.teachersPerSchool*SCHOOL_RATE+s.individuals*INDIVIDUAL_RATE;
+        const average=term/MONTHS_PER_TERM;
+        const debt=m.nguzuBalance>0?(s.nguzu>0?Math.ceil(m.nguzuBalance/s.nguzu)+' months (assuming no new interest or fees)':'no repayment scheduled'):'no balance recorded';
+        document.getElementById('impact-cards').innerHTML='<div class="impact-item"><strong>Personal monthly budget: '+fmt(personalBudget)+'</strong><div class="muted-small">Family support '+fmt(s.family)+' / '+fmt(m.cap)+(s.family>m.cap?' — over limit':'')+' · Nguzu: '+debt+'</div></div><div class="impact-item"><strong>Estimated BooxClash revenue: '+fmt(term)+' per term</strong><div class="muted-small">4-month term average: '+fmt(average)+'/month. After dev reserve: '+fmt(average-m.codexZmw)+'/month, before other costs. Forecast only, not cash received.</div></div><div class="impact-item"><strong>Tasheta stock budget: '+fmt(s.tashetaReinvest)+'/month</strong></div>';
+        const lp=state.lockedPlan;
+        document.getElementById('lock-badge').textContent=lp?'— saved budget':'';
+        document.getElementById('btn-unlock-plan').classList.toggle('hidden',!lp);
+        if(!lp){document.getElementById('locked-plan-box').innerHTML='<span class="muted-small">Save a budget to compare with this month’s recorded expenses.</span>';return;}
+        const actual={};
+        state.transactions.filter(t=>t.type==='expense' && t.ledger==='Personal' && String(t.date).startsWith(TODAY.slice(0,7))).forEach(t=>actual[t.category]=(actual[t.category]||0)+Number(t.amountZmw));
+        const rows=[['Food & Groceries',lp.food],['Rent / Housing',lp.rent],['ZESCO / Water / Transport',lp.utils],['Family / Mum Support',lp.family]];
+        document.getElementById('locked-plan-box').innerHTML='<div class="table-wrap"><table><thead><tr><th>Category</th><th>Budget</th><th>This month</th></tr></thead><tbody>'+rows.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+fmt(v)+'</td><td class="'+((actual[k]||0)>v?'text-crimson':'')+'">'+fmt(actual[k]||0)+'</td></tr>').join('')+'</tbody></table></div>';
       }
 
       // =====================================================================
@@ -1397,7 +591,7 @@
 
         const tbody = document.getElementById('income-tbody');
         tbody.innerHTML = list.length === 0
-          ? `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:18px;">No income recorded yet. Add your salary, school subscriptions, or stationery sales above.</td></tr>`
+          ? `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:18px;">No income recorded.</td></tr>`
           : list.map(t => `
             <tr>
               <td class="mono text-muted">${esc(t.date)}</td>
@@ -1428,7 +622,7 @@
 
         const tbody = document.getElementById('expense-tbody');
         tbody.innerHTML = list.length === 0
-          ? `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:18px;">No daily expenditure logged yet.</td></tr>`
+          ? `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:18px;">No expenses recorded.</td></tr>`
           : list.map(t => `
             <tr>
               <td class="mono text-muted">${esc(t.date)}</td>
@@ -1446,9 +640,9 @@
       // =====================================================================
       function renderAssets(m) {
         const walletRows = [
-          { acc: 'Personal', rule: `Protected Reserve Floor: ${fmt(m.floor)} (Safe-to-Spend: ${fmt(m.safePersonalSpend)})`, val: Math.max(0, m.wallets.Personal.net) },
-          { acc: 'Booxclash', rule: `Codex Dev ($${state.codexEssentialUsd}/mo ≈ ${fmt(m.codexZmw)}) Protected`, val: Math.max(0, m.wallets.Booxclash.net) },
-          { acc: 'Tasheta Stationery', rule: '100% Working Capital for Stock Turnover', val: Math.max(0, m.wallets['Tasheta Stationery'].net) }
+          { acc: 'Personal', rule: `Protected Reserve Floor: ${fmt(m.floor)} (Safe-to-Spend: ${fmt(m.safePersonalSpend)})`, val: m.wallets.Personal.net },
+          { acc: 'Booxclash', rule: `Dev reserve: ${fmt(m.codexZmw)}/mo`, val: m.wallets.Booxclash.net },
+          { acc: 'Tasheta Stationery', rule: 'Stationery cash', val: m.wallets['Tasheta Stationery'].net }
         ];
 
         document.getElementById('asset-wallets-tbody').innerHTML = walletRows.map(w => `
@@ -1461,7 +655,7 @@
 
         const tbody = document.getElementById('assets-tbody');
         tbody.innerHTML = state.assets.length === 0
-          ? `<tr><td colspan="5" class="text-muted" style="text-align:center;padding:18px;">No recorded assets yet. Add receivables (School K1,250, IDs K1,500, Namakando K500), Tasheta stock, or Booxclash IP above.</td></tr>`
+          ? `<tr><td colspan="5" class="text-muted" style="text-align:center;padding:18px;">No assets recorded.</td></tr>`
           : state.assets.map(a => `
             <tr>
               <td>${badgeForAcc(a.account || 'Personal')}</td>
@@ -1485,7 +679,8 @@
               date: TODAY,
               ledger: targetAcc,
               type: 'income',
-              category: targetAcc === 'Personal' ? 'Receivables Collected' : (CATEGORIES[targetAcc].income[0]),
+              category: 'Receivables Collected',
+              assetId: a.id,
               desc: `Collected Receivable: ${a.name}`,
               amountZmw: a.value
             });
@@ -1512,7 +707,7 @@
       function renderLiabilities() {
         const tbody = document.getElementById('liabilities-tbody');
         tbody.innerHTML = state.liabilities.length === 0
-          ? `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:18px;">No debts recorded yet. Add Nguzu Loan, short-term loans, or payroll loans above.</td></tr>`
+          ? `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:18px;">No debts recorded.</td></tr>`
           : state.liabilities.map(l => `
             <tr>
               <td>${badgeForAcc(l.account || 'Personal')}</td>
@@ -1543,7 +738,7 @@
               okClass: 'btn-primary'
             });
             if (!res.accepted) return;
-            const pay = Math.min(l.balance, Math.max(0, Math.round(Number(res.value) || 0)));
+            const pay = Math.min(l.balance, Math.max(0, Math.round((Number(res.value) || 0)*100)/100));
             if (pay <= 0) return;
             const targetAcc = l.account || 'Personal';
             await recordExpenseWithGuard({
@@ -1551,7 +746,8 @@
               date: TODAY,
               ledger: targetAcc,
               type: 'expense',
-              category: targetAcc === 'Personal' ? 'Debt Repayment' : CATEGORIES[targetAcc].expense[0],
+              category: 'Debt Repayment',
+              liabilityId: l.id,
               desc: `Debt Payment: ${l.name}`,
               amountZmw: pay
             }, () => {
@@ -1584,12 +780,12 @@
         document.getElementById('top-codex-lbl').textContent = `$${state.codexEssentialUsd}/mo`;
 
         const safeEl = document.getElementById('kpi-personal-safe');
-        safeEl.textContent = fmt(m.safePersonalSpend);
-        safeEl.className = `kpi-val mono ${m.safePersonalSpend < 0 ? 'text-crimson' : 'text-green'}`;
-        document.getElementById('kpi-personal-sub').textContent = `Total ${fmt(m.wallets.Personal.net)} − ${fmt(m.floor)} Family Reserve`;
+        safeEl.textContent = fmt(m.wallets.Personal.net);
+        safeEl.className = `kpi-val mono ${m.wallets.Personal.net < 0 ? 'text-crimson' : 'text-green'}`;
+        document.getElementById('kpi-personal-sub').textContent = `Spendable: ${fmt(m.safePersonalSpend)} after reserve`;
 
         document.getElementById('kpi-booxclash-val').textContent = fmt(m.wallets.Booxclash.net);
-        document.getElementById('kpi-booxclash-sub').textContent = `Codex ($${state.codexEssentialUsd} ≈ ${fmt(m.codexZmw)}/mo) protected`;
+        document.getElementById('kpi-booxclash-sub').textContent = `Spendable: ${fmt(Math.max(0,m.wallets.Booxclash.net-m.codexZmw))} after dev reserve`;
 
         document.getElementById('kpi-tasheta-val').textContent = fmt(m.wallets['Tasheta Stationery'].net);
         document.getElementById('kpi-networth-val').textContent = fmt(m.netWorth);
@@ -1604,6 +800,9 @@
         // Bind delete buttons on Income & Expenditure tables
         document.querySelectorAll('.del-tx-btn').forEach(btn => {
           btn.addEventListener('click', () => {
+            const tx=state.transactions.find(x=>x.id===btn.getAttribute('data-id'));
+            if(tx?.liabilityId){const debt=state.liabilities.find(l=>l.id===tx.liabilityId);if(debt)debt.balance+=tx.amountZmw;}
+            if(tx?.assetId){const asset=state.assets.find(a=>a.id===tx.assetId);if(asset)asset.value+=tx.amountZmw;}
             state.transactions = state.transactions.filter(x => x.id !== btn.getAttribute('data-id'));
             saveState();
             renderAll();
@@ -1676,7 +875,7 @@
           ...state.assets.map(a => [a.account || 'Personal', a.category, a.name, a.value])
         ]);
         add('Liabilities', [
-          ['Account', 'Type', 'Creditor', 'Monthly Step (ZMW)', 'Balance (ZMW)'],
+          ['Account', 'Type', 'Creditor', 'Monthly payment (ZMW)', 'Balance (ZMW)'],
           ...state.liabilities.map(l => [l.account || 'Personal', l.tier, l.name, l.monthly, l.balance])
         ]);
         XLSX.writeFile(wb, `wealth-venture-${TODAY}.xlsx`);
@@ -1689,6 +888,7 @@
       }
 
       function initEvents() {
+        document.getElementById('period-label').textContent = new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});
         document.getElementById('inc-date').value = TODAY;
         document.getElementById('exp-date').value = TODAY;
 
@@ -1732,7 +932,7 @@
         document.getElementById('form-plan-item').addEventListener('submit', e => {
           e.preventDefault();
           const desc = document.getElementById('plan-desc').value.trim();
-          const cost = Math.max(0, Math.round(Number(document.getElementById('plan-cost').value) || 0));
+          const cost = Math.max(0, Math.round((Number(document.getElementById('plan-cost').value) || 0)*100)/100);
           if (!desc) return;
           state.planItems.push({
             id: 'pl_' + Date.now(),
@@ -1756,35 +956,26 @@
         // Simulation Sliders & Lock-In
         document.getElementById('sim-item-name').addEventListener('input', e => { state.sim.itemName = e.target.value; saveState(); renderSimulator(computeMetrics()); });
         document.getElementById('sim-wallet').addEventListener('change', e => { state.sim.wallet = e.target.value; saveState(); renderSimulator(computeMetrics()); });
-        document.getElementById('sim-freq').addEventListener('change', e => { state.sim.freq = e.target.value; saveState(); renderSimulator(computeMetrics()); });
-        document.getElementById('sim-amt-range').addEventListener('input', e => { state.sim.amount = Number(e.target.value); saveState(); renderSimulator(computeMetrics()); });
-        document.getElementById('sim-amt-num').addEventListener('input', e => { state.sim.amount = Math.max(0, Number(e.target.value) || 0); saveState(); renderSimulator(computeMetrics()); });
-
-        [['sld-food', 'food'], ['sld-rent', 'rent'], ['sld-utils', 'utils'], ['sld-family', 'family'], ['sld-nguzu', 'nguzu'], ['sld-schools', 'schools'], ['sld-individuals', 'individuals'], ['sld-tasheta', 'tashetaReinvest']].forEach(([id, key]) => {
-          document.getElementById(id).addEventListener('input', e => {
-            state.sim[key] = Number(e.target.value);
-            saveState();
-            renderSimulator(computeMetrics());
-          });
-        });
+        document.getElementById('sim-amt-num').addEventListener('input',e=>{state.sim.amount=Math.max(0,Number(e.target.value)||0);saveState();renderSimulator(computeMetrics());});
+        [['sld-food','food'],['sld-rent','rent'],['sld-utils','utils'],['sld-family','family'],['sld-nguzu','nguzu'],['sld-schools','schools'],['sld-teachers','teachersPerSchool'],['sld-individuals','individuals'],['sld-tasheta','tashetaReinvest']].forEach(([id,key])=>document.getElementById(id).addEventListener('input',e=>{state.sim[key]=Math.max(0,Number(e.target.value)||0);if(['schools','teachersPerSchool','individuals'].includes(key))state.sim[key]=Math.floor(state.sim[key]);saveState();renderSimulator(computeMetrics());}));
 
         document.getElementById('btn-lock-plan').addEventListener('click', () => {
           state.lockedPlan = Object.assign({}, state.sim, { lockedAt: new Date().toLocaleDateString() });
           saveState();
           renderSimulator(computeMetrics());
-          toast('Plan locked in');
+          toast('Monthly budget saved');
         });
         document.getElementById('btn-unlock-plan').addEventListener('click', () => {
           state.lockedPlan = null;
           saveState();
           renderSimulator(computeMetrics());
-          toast('Plan unlocked');
+          toast('Saved budget cleared');
         });
 
         // Income Form & Filter
         document.getElementById('form-income').addEventListener('submit', e => {
           e.preventDefault();
-          const amt = Math.round(Number(document.getElementById('inc-amount').value) || 0);
+          const amt = Math.round((Number(document.getElementById('inc-amount').value) || 0)*100)/100;
           const desc = document.getElementById('inc-desc').value.trim();
           if (amt <= 0 || !desc) return;
           state.transactions.push({
@@ -1836,7 +1027,7 @@
 
         document.getElementById('form-expense').addEventListener('submit', async e => {
           e.preventDefault();
-          const amt = Math.round(Number(document.getElementById('exp-amount').value) || 0);
+          const amt = Math.round((Number(document.getElementById('exp-amount').value) || 0)*100)/100;
           const desc = document.getElementById('exp-desc').value.trim();
           if (amt <= 0 || !desc) return;
           await recordExpenseWithGuard({
@@ -1875,7 +1066,7 @@
         document.getElementById('form-add-asset').addEventListener('submit', e => {
           e.preventDefault();
           const name = document.getElementById('asset-name').value.trim();
-          const val = Math.max(0, Math.round(Number(document.getElementById('asset-val').value) || 0));
+          const val = Math.max(0, Math.round((Number(document.getElementById('asset-val').value) || 0)*100)/100);
           if (!name) return;
           state.assets.push({
             id: 'a_' + Date.now(),
@@ -1894,8 +1085,8 @@
         document.getElementById('form-add-liab').addEventListener('submit', e => {
           e.preventDefault();
           const name = document.getElementById('liab-name').value.trim();
-          const bal = Math.max(0, Math.round(Number(document.getElementById('liab-bal').value) || 0));
-          const step = Math.max(0, Math.round(Number(document.getElementById('liab-step').value) || 0));
+          const bal = Math.max(0, Math.round((Number(document.getElementById('liab-bal').value) || 0)*100)/100);
+          const step = Math.max(0, Math.round((Number(document.getElementById('liab-step').value) || 0)*100)/100);
           if (!name) return;
           state.liabilities.push({
             id: 'l_' + Date.now(),
@@ -1938,7 +1129,9 @@
             try {
               const p = JSON.parse(ev.target.result);
               if (p && p.transactions) {
+                if(!['transactions','assets','liabilities','planItems'].every(k=>Array.isArray(p[k]||[]))) throw Error('Invalid backup');
                 state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), p);
+                state.sim = Object.assign({},DEFAULT_STATE.sim,p.sim||{});
                 saveState();
                 renderAll();
                 toast('Backup restored');
@@ -1969,6 +1162,4 @@
         renderAll();
       });
     })();
-  </script>
-</body>
-</html>
+</script></body></html>
